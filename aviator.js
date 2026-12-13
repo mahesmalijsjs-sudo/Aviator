@@ -1581,6 +1581,10 @@ window.openWalletModal = (mode) => {
     window.location.href = 'deposit.html';
     return;
   }
+  if (mode === 'withdraw') {
+    window.location.href = 'withdraw.html';
+    return;
+  }
   document.getElementById('wallet-modal').classList.remove('hidden');
   const depTab = document.getElementById('w-tab-deposit');
   const withTab = document.getElementById('w-tab-withdraw');
