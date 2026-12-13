@@ -18,7 +18,7 @@ function createAudioTrack(src, shouldLoop, vol) {
   el.volume = vol;
   el.preload = 'auto';
   el.addEventListener('canplaythrough', () => {
-    if (src === AUDIO_FILENAMES.backgroundMusic && musicEnabled && el.paused) {
+    if (src === AUDIO_FILENAMES.backgroundMusic && musicEnabled && el.paused && isMainGameViewportVisible()) {
       el.play().catch(() => {});
     }
   }, { once: true });
@@ -43,7 +43,13 @@ function attachAutoplayUnlockListeners() {
   if (pendingBgRetryAttached) return;
   pendingBgRetryAttached = true;
 
+  const isGameShellActive = () => {
+    const shell = document.getElementById('main-game-shell');
+    return !!(shell && !shell.classList.contains('hidden'));
+  };
+
   const unlockAndPlay = () => {
+    if (!isGameShellActive()) return;
     initAudioElements();
     if (musicEnabled && bgMusicAudioEl && bgMusicAudioEl.paused) {
       bgMusicAudioEl.play().catch(() => {});
@@ -55,7 +61,9 @@ function attachAutoplayUnlockListeners() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && musicEnabled) {
+    if (document.hidden) {
+      stopAllGameAudio();
+    } else if (musicEnabled && isGameShellActive()) {
       syncBackgroundMusicPlayback();
     }
   });
@@ -82,10 +90,21 @@ function stopUploadedAudioFile(audioEl) {
   } catch {}
 }
 
+function isMainGameViewportVisible() {
+  const shell = document.getElementById('main-game-shell');
+  return !!(shell && !shell.classList.contains('hidden'));
+}
+
+window.stopAllGameAudio = () => {
+  stopUploadedAudioFile(bgMusicAudioEl);
+  stopUploadedAudioFile(takeoffAudioEl);
+  stopUploadedAudioFile(customCrashAudioEl);
+};
+
 function syncBackgroundMusicPlayback() {
   initAudioElements();
   attachAutoplayUnlockListeners();
-  if (!musicEnabled) {
+  if (!musicEnabled || !isMainGameViewportVisible()) {
     stopUploadedAudioFile(bgMusicAudioEl);
     return;
   }
@@ -93,13 +112,27 @@ function syncBackgroundMusicPlayback() {
 }
 
 function playPlaneTakeoffSound() {
-  if (!soundEnabled) return;
+  if (!soundEnabled || !isMainGameViewportVisible()) return;
   playUploadedAudioFile(takeoffAudioEl, false);
 }
 
 function playClassicAviatorCrashSound() {
-  if (!soundEnabled) return;
-  playUploadedAudioFile(customCrashAudioEl, false);
+  if (!soundEnabled || !isMainGameViewportVisible()) return;
+
+  // Stop plane takeoff audio before playing crash-sound.mp3
+  stopUploadedAudioFile(takeoffAudioEl);
+
+  try {
+    const freshCrash = new Audio(AUDIO_FILENAMES.crashSound);
+    freshCrash.volume = 1.0;
+    freshCrash.muted = false;
+    freshCrash.preload = 'auto';
+    freshCrash.currentTime = 0;
+    const p = freshCrash.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {});
+    }
+  } catch {}
 }
 
 window.openGameSettingsModal = () => {
@@ -161,6 +194,15 @@ function unlockBrowserAudioWithPlayButton() {
         el.muted = false;
       }
     });
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!window._apexCrashAudioCtx) window._apexCrashAudioCtx = new AudioCtx();
+        if (window._apexCrashAudioCtx.state === 'suspended') {
+          window._apexCrashAudioCtx.resume().catch(() => {});
+        }
+      }
+    } catch {}
   }
 }
 
@@ -305,7 +347,7 @@ window.handleRegister = (e) => {
   const password = document.getElementById('reg-pass').value.trim();
 
   if (mobile.length !== 10 || isNaN(mobile)) {
-    alert('Please enter a valid 10-digit mobile number');
+    (window.apexShowAlert || alert)('Please enter a valid 10-digit mobile number');
     return;
   }
 
@@ -321,7 +363,7 @@ window.handleRegister = (e) => {
 
   const localUsers = JSON.parse(localStorage.getItem('aviator_registered_users') || '{}');
   if (localUsers[mobile]) {
-    alert('Mobile number already registered! Please Login.');
+    (window.apexShowAlert || alert)('Mobile number already registered! Please Login.');
     switchAuthTab('login');
     return;
   }
@@ -344,7 +386,7 @@ window.handleLogin = (e) => {
   const password = document.getElementById('login-pass').value.trim();
 
   if (mobile.length !== 10) {
-    alert('Enter a valid 10-digit mobile number');
+    (window.apexShowAlert || alert)('Enter a valid 10-digit mobile number');
     return;
   }
 
@@ -357,7 +399,7 @@ window.handleLogin = (e) => {
           currentUser = u;
           enterMainGame(u);
         } else {
-          alert('Incorrect password!');
+          (window.apexShowAlert || alert)('Incorrect password!');
         }
       } else {
         checkLocalLogin(mobile, password);
@@ -380,7 +422,7 @@ function checkLocalLogin(mobile, password) {
     return;
   }
   if (u.password !== password) {
-    alert('Incorrect password!');
+    (window.apexShowAlert || alert)('Incorrect password!');
     return;
   }
   localStorage.setItem('aviator_current_user', JSON.stringify(u));
@@ -423,6 +465,8 @@ function enterMainGame(user) {
 // =========================================================================
 function updateBalanceAndWagerUI() {
   document.getElementById('wallet-balance').textContent = gameState.balance.toFixed(2);
+  const dashBalEl = document.getElementById('dash-wallet-balance');
+  if (dashBalEl) dashBalEl.textContent = gameState.balance.toFixed(2);
   const availEl = document.getElementById('w-avail-bal');
   if (availEl) availEl.textContent = `₹${gameState.balance.toFixed(2)}`;
 
@@ -844,7 +888,10 @@ function initPersistentLiveEngine() {
 }
 
 // Master 50ms Clock driven by Deterministic Global Timeline + Firebase Server Clock
+let masterClockStarted = false;
 function startMasterClockLoop() {
+  if (masterClockStarted) return;
+  masterClockStarted = true;
   let lastRoundIdRendered = null;
   let lastHistorySignature = '';
 
@@ -876,7 +923,7 @@ function startMasterClockLoop() {
       gameState.remainingActiveBettors = gameState.totalRoundBets;
     }
 
-    // PHASE 1: WAITING (LOADING SCREEN)
+    // PHASE 1: WAITING (BETTORS GROW BEFORE ROUND STARTS)
     if (now < currentRound.flightStartTime) {
       gameState.phase = 'WAITING';
       gameState.multiplier = 1.00;
@@ -887,11 +934,17 @@ function startMasterClockLoop() {
       document.getElementById('flight-readout').classList.add('hidden');
       document.getElementById('flew-away-label').classList.add('hidden');
 
-      const elapsedWait = now - currentRound.waitStartTime;
+      const elapsedWait = Math.max(0, now - currentRound.waitStartTime);
       const pct = Math.max(0, 100 - (elapsedWait / FAST_WAIT_MS) * 100);
       document.getElementById('waiting-progress-bar').style.width = pct + '%';
 
-      const joinedCount = Math.floor(600 + ((100 - pct) / 100) * (gameState.totalRoundBets - 600));
+      const waitRatio = Math.min(1, elapsedWait / Math.max(500, FAST_WAIT_MS - 300));
+      const baseStartBettors = 320;
+      const joinedCount = Math.min(
+        gameState.totalRoundBets,
+        Math.floor(baseStartBettors + waitRatio * (gameState.totalRoundBets - baseStartBettors))
+      );
+      gameState.remainingActiveBettors = joinedCount;
       document.getElementById('live-player-count').textContent = joinedCount;
 
       [1, 2].forEach(pId => {
@@ -903,10 +956,12 @@ function startMasterClockLoop() {
         updatePanelButtonUI(pId);
       });
     }
-    // PHASE 2: FLYING (100% IDENTICAL MULTIPLIER & PLANE POSITION ACROSS ALL MOBILES!)
+    // PHASE 2: FLYING (GROWTH STOPS AT TAKEOFF; USERS CASH OUT INTERMITTENTLY IN SPACED STEPS)
     else if (now >= currentRound.flightStartTime && now < currentRound.crashTime) {
       if (gameState.phase !== 'FLYING') {
         playPlaneTakeoffSound();
+        gameState.remainingActiveBettors = gameState.totalRoundBets;
+        document.getElementById('live-player-count').textContent = gameState.totalRoundBets;
       }
       gameState.phase = 'FLYING';
       gameState.flightStartTime = currentRound.flightStartTime;
@@ -926,11 +981,6 @@ function startMasterClockLoop() {
       const multEl = document.getElementById('live-multiplier-text');
       multEl.textContent = currentMult.toFixed(2) + 'x';
       multEl.className = 'text-[54px] font-black leading-none tracking-tight text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]';
-
-      const decayFactor = Math.max(0.06, Math.exp(-0.28 * (currentMult - 1)));
-      const currentActiveBettors = Math.max(48, Math.floor(gameState.totalRoundBets * decayFactor));
-      gameState.remainingActiveBettors = currentActiveBettors;
-      document.getElementById('live-player-count').textContent = currentActiveBettors;
 
       [1, 2].forEach(pId => {
         const p = panels[pId];
@@ -955,19 +1005,43 @@ function startMasterClockLoop() {
         updatePanelButtonUI(pId);
       });
 
+      // Intermittent, varied cashout steps (every ~1.35s, only during a brief 0.25s window)
+      const stepSlot = Math.floor(elapsedFlightSec / 1.35);
+      const inStepWindow = (elapsedFlightSec % 1.35) < 0.25;
       let updatedBots = false;
-      liveBots.forEach(bot => {
-        if (!bot.cashedOut && currentMult >= bot.targetCashout) {
-          bot.cashedOut = true;
-          bot.winAmount = bot.amount * bot.targetCashout;
-          updatedBots = true;
+
+      if (inStepWindow && stepSlot >= 1) {
+        const maxCashedBySlot = Math.min(liveBots.length, stepSlot * 2);
+        for (let i = 0; i < maxCashedBySlot; i++) {
+          const bot = liveBots[i];
+          const triggerMult = parseFloat((1.18 + ((i * 37 + (currentRound.roundId % 19) * 7) % 145) / 100).toFixed(2));
+          if (!bot.cashedOut && currentMult >= Math.min(bot.targetCashout, triggerMult)) {
+            const cashMult = parseFloat((Math.max(1.05, currentMult - (((i * 13 + (currentRound.roundId % 11)) % 9) * 0.01))).toFixed(2));
+            bot.targetCashout = cashMult;
+            bot.cashedOut = true;
+            bot.winAmount = parseFloat((bot.amount * cashMult).toFixed(2));
+            updatedBots = true;
+          }
         }
-      });
+      }
+
+      const cashedCountNow = liveBots.filter(b => b.cashedOut).length;
+      const minRemainingFloor = Math.max(85, Math.floor(gameState.totalRoundBets * 0.22));
+      const reducedBettors = Math.max(
+        minRemainingFloor,
+        gameState.totalRoundBets - Math.floor(cashedCountNow * (gameState.totalRoundBets * 0.065))
+      );
+      gameState.remainingActiveBettors = reducedBettors;
+      document.getElementById('live-player-count').textContent = reducedBettors;
+
       if (updatedBots) updateCornerAvatars();
       if (gameState.leaderboardTab === 'all') renderLeaderboard();
     }
-    // PHASE 3: CRASHED (FLEW AWAY!)
+    // PHASE 3: CRASHED (PLANE CRASHED -> ACTIVE BETTORS BECOME 0)
     else {
+      gameState.remainingActiveBettors = 0;
+      document.getElementById('live-player-count').textContent = '0';
+
       if (gameState.phase !== 'CRASHED') {
         gameState.phase = 'CRASHED';
         gameState.multiplier = currentRound.crashPoint;
@@ -989,6 +1063,8 @@ function startMasterClockLoop() {
           }
           updatePanelButtonUI(pId);
         });
+
+        if (gameState.leaderboardTab === 'all') renderLeaderboard();
       }
     }
   }, 50);
@@ -1036,14 +1112,20 @@ const PROFILE_PLAYERS = [
 let liveBots = [];
 
 function generateRoundBots() {
-  liveBots = PROFILE_PLAYERS.map((p) => ({
-    name: p.name,
-    amount: p.amount,
-    avatar: p.avatar,
-    targetCashout: parseFloat((1.15 + Math.random() * 5.8).toFixed(2)),
-    cashedOut: false,
-    winAmount: 0
-  }));
+  const rBase = (liveRoundData && liveRoundData.roundId) ? Number(liveRoundData.roundId) : 1;
+  liveBots = PROFILE_PLAYERS.map((p, idx) => {
+    const jitter = (((rBase * 31 + idx * 97) % 900) - 450);
+    const variedAmt = Math.max(500, p.amount + jitter);
+    const variedTarget = parseFloat((1.22 + (((rBase * 19 + idx * 43) % 340) / 100)).toFixed(2));
+    return {
+      name: p.name,
+      amount: variedAmt,
+      avatar: p.avatar,
+      targetCashout: variedTarget,
+      cashedOut: false,
+      winAmount: 0
+    };
+  });
   updateCornerAvatars();
 }
 
@@ -1387,7 +1469,7 @@ window.handlePanelAction = (pId) => {
 
   if (p.state === 'IDLE') {
     if (p.amount > gameState.balance) {
-      alert('Insufficient balance! Please Deposit first.');
+      (window.apexShowAlert || alert)('Insufficient balance! Please Deposit first.');
       openWalletModal('deposit');
       return;
     }
@@ -1549,11 +1631,17 @@ function renderLeaderboard() {
     if (r.cashedOut) totalWin += r.winAmount;
   });
 
-  const cashedBettorsTotal = Math.max(0, gameState.totalRoundBets - gameState.remainingActiveBettors);
-  const scaledTotalWin = totalWin + (cashedBettorsTotal * 145.5);
+  const cashedCountNow = rows.filter(r => r.cashedOut).length;
+  const prevWinText = (document.getElementById('total-round-win').textContent || '0').replace(/,/g, '');
+  const prevWinNum = parseFloat(prevWinText) || 0;
+  const roundSeed = (liveRoundData && liveRoundData.roundId) ? Number(liveRoundData.roundId) : 1;
+  const variedExtra = cashedCountNow * (117.45 + ((roundSeed * 53 + cashedCountNow * 29) % 193) + (((roundSeed * 17 + cashedCountNow * 11) % 99) / 100));
+  const rawScaledWin = parseFloat((totalWin + variedExtra).toFixed(2));
+  const scaledTotalWin = Math.max(prevWinNum, rawScaledWin);
 
-  document.getElementById('cashed-out-count').textContent = `${gameState.remainingActiveBettors}/${gameState.totalRoundBets}`;
-  document.getElementById('bets-progress-bar').style.width = `${Math.round((gameState.remainingActiveBettors / gameState.totalRoundBets) * 100)}%`;
+  const activeCountDisplay = gameState.phase === 'CRASHED' ? 0 : Math.max(0, rows.length - cashedCountNow);
+  document.getElementById('cashed-out-count').textContent = `${activeCountDisplay}/${rows.length}`;
+  document.getElementById('bets-progress-bar').style.width = `${Math.min(100, Math.round((cashedCountNow / Math.max(1, rows.length)) * 100))}%`;
   document.getElementById('total-round-win').textContent = scaledTotalWin.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   listEl.innerHTML = rows.map(r => `
@@ -1627,7 +1715,7 @@ window.openUpiIntentApp = () => {
 
 window.copyUpiId = () => {
   navigator.clipboard?.writeText(gameState.upiId);
-  alert('UPI ID Copied: ' + gameState.upiId);
+  (window.apexShowAlert || alert)('UPI ID Copied: ' + gameState.upiId);
 };
 
 window.submitDepositRequest = () => {
@@ -1635,11 +1723,11 @@ window.submitDepositRequest = () => {
   const utr = document.getElementById('dep-utr-input').value.trim();
 
   if (!amt || amt < 1) {
-    alert('Minimum deposit is ₹1');
+    (window.apexShowAlert || alert)('Minimum deposit is ₹1');
     return;
   }
   if (!utr || utr.length < 6) {
-    alert('Please enter valid 12-digit UTR number');
+    (window.apexShowAlert || alert)('Please enter valid 12-digit UTR number');
     return;
   }
 
@@ -1664,7 +1752,7 @@ window.submitDepositRequest = () => {
 
   document.getElementById('dep-utr-input').value = '';
   closeWalletModal();
-  alert(`Deposit request of ₹${amt} submitted! Once approved by Admin, you must play ₹${amt} before withdrawal.`);
+  (window.apexShowAlert || alert)(`Deposit request of ₹${amt} submitted! Once approved by Admin, you must play ₹${amt} before withdrawal.`);
 };
 
 let selectedWithdrawType = 'upi';
@@ -1734,7 +1822,7 @@ window.saveWithdrawMethodDetails = () => {
   if (selectedWithdrawType === 'upi') {
     const upi = (document.getElementById('with-upi-input')?.value || '').trim();
     if (!upi || !upi.includes('@')) {
-      alert('Please enter a valid UPI ID (e.g. name@ybl)');
+      (window.apexShowAlert || alert)('Please enter a valid UPI ID (e.g. name@ybl)');
       return;
     }
     methodObj = { type: 'upi', upi, summary: `UPI: ${upi}` };
@@ -1743,7 +1831,7 @@ window.saveWithdrawMethodDetails = () => {
     const account = (document.getElementById('with-bank-acc')?.value || '').trim();
     const ifsc = (document.getElementById('with-bank-ifsc')?.value || '').trim().toUpperCase();
     if (!holder || account.length < 6 || ifsc.length < 5) {
-      alert('Please enter Account Holder Name, Account Number, and IFSC Code');
+      (window.apexShowAlert || alert)('Please enter Account Holder Name, Account Number, and IFSC Code');
       return;
     }
     methodObj = { type: 'bank', holder, account, ifsc, summary: `Bank (${holder} / ${account} / ${ifsc})` };
@@ -1754,7 +1842,7 @@ window.saveWithdrawMethodDetails = () => {
     db.ref('aviator_users/' + currentUser.mobile + '/savedWithdrawMethod').set(methodObj);
   }
   renderSavedWithdrawMethodUI();
-  alert('Withdrawal method saved!');
+  (window.apexShowAlert || alert)('Withdrawal method saved!');
 };
 
 window.enableWithdrawMethodEdit = () => {
@@ -1788,7 +1876,7 @@ window.submitWithdrawRequest = () => {
     if (selectedWithdrawType === 'upi') {
       const upi = (document.getElementById('with-upi-input')?.value || '').trim();
       if (!upi) {
-        alert('Please save your UPI ID or Bank details first');
+        (window.apexShowAlert || alert)('Please save your UPI ID or Bank details first');
         return;
       }
       saved = { type: 'upi', upi, summary: `UPI: ${upi}` };
@@ -1797,7 +1885,7 @@ window.submitWithdrawRequest = () => {
       const account = (document.getElementById('with-bank-acc')?.value || '').trim();
       const ifsc = (document.getElementById('with-bank-ifsc')?.value || '').trim().toUpperCase();
       if (!holder || !account || !ifsc) {
-        alert('Please save your Bank details first');
+        (window.apexShowAlert || alert)('Please save your Bank details first');
         return;
       }
       saved = { type: 'bank', holder, account, ifsc, summary: `Bank (${holder} / ${account} / ${ifsc})` };
@@ -1809,17 +1897,17 @@ window.submitWithdrawRequest = () => {
   const remWager = Math.max(0, Math.ceil(gameState.remainingWager));
 
   if (remWager > 0) {
-    alert(`Cannot withdraw yet! you need to play ₹${remWager}`);
+    (window.apexShowAlert || alert)(`Cannot withdraw yet! you need to play ₹${remWager}`);
     return;
   }
 
   if (!amt || amt < 100) {
-    alert('Minimum withdrawal amount is ₹100');
+    (window.apexShowAlert || alert)('Minimum withdrawal amount is ₹100');
     return;
   }
 
   if (amt > gameState.balance) {
-    alert('Insufficient wallet balance!');
+    (window.apexShowAlert || alert)('Insufficient wallet balance!');
     return;
   }
 
@@ -1849,9 +1937,8 @@ window.submitWithdrawRequest = () => {
   document.getElementById('with-amt-input').value = '';
   document.getElementById('with-upi-input').value = '';
   closeWalletModal();
-  alert(`Withdrawal request of ₹${amt} submitted successfully!`);
+  (window.apexShowAlert || alert)(`Withdrawal request of ₹${amt} submitted successfully!`);
 };
 
-// Boot App Opening Splash
-runAppOpeningSplash();
+// Splash handled once per open in index.html
 lucide.createIcons();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aviator - Official SPRIBE Game</title>
+  <title>Apex Aviator Club</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -21,6 +21,20 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .apex-coral-bg {
+      background: linear-gradient(180deg, #ff7b74 0%, #f58b84 55%, #f79a93 100%);
+    }
+    .apex-header-grad {
+      background: linear-gradient(180deg, #ff6b63 0%, #f9867e 100%);
+    }
+    .apex-cta-grad {
+      background: linear-gradient(90deg, #ff766e 0%, #f68d85 100%);
+      box-shadow: 0 6px 16px rgba(249, 115, 106, 0.35);
+    }
+    .apex-cta-grad:active {
+      transform: scale(0.985);
+    }
 
     .aviator-wordmark {
       font-family: 'Inter', sans-serif;
@@ -54,179 +68,912 @@
       background: linear-gradient(180deg, rgba(20, 83, 45, 0.45) 0%, rgba(5, 46, 22, 0.7) 100%);
       box-shadow: 0 0 16px rgba(34, 197, 94, 0.25);
     }
-
-    @keyframes pulseZoom {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
+      .apex-edge-support {
+      position: fixed;
+      right: 12px;
+      bottom: 84px;
+      z-index: 35;
+      height: 46px;
+      padding: 0 12px 0 11px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #e51937 0%, #be123c 100%);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 26px rgba(229, 25, 55, 0.52);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      transform: translateX(0px) scale(1);
+      opacity: 1;
+      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
     }
-    .animate-splash-plane {
-      animation: pulseZoom 1.6s ease-in-out infinite;
+    .apex-edge-support.moving-in {
+      right: -34px;
+      transform: translateX(10px) scale(0.94);
+      opacity: 0.72;
+    }
+    .apex-edge-support.rest-out {
+      right: 12px;
+      transform: translateX(0px) scale(1);
+      opacity: 1;
+    }
+    .apex-styled-alert-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(4, 5, 8, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .apex-styled-alert-backdrop.open {
+      display: flex;
+    }
+    .apex-styled-alert-card {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      background: linear-gradient(165deg, #1d202b 0%, #14161e 55%, #0e1016 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.8), 0 0 28px rgba(229, 25, 55, 0.18);
+      text-align: center;
+      overflow: hidden;
+      animation: apexAlertPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apex-styled-alert-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, #e51937 0%, #fb7185 50%, #f59e0b 100%);
+    }
+    @keyframes apexAlertPop {
+      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .apex-alert-icon-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .apex-alert-icon-badge.info {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #34d399;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+    }
+    .apex-alert-icon-badge.warn {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);
+    }
+    .apex-alert-icon-badge.error {
+      background: linear-gradient(145deg, rgba(229, 25, 55, 0.26), rgba(159, 18, 57, 0.14));
+      border: 1px solid rgba(251, 113, 133, 0.48);
+      color: #fb7185;
+      box-shadow: 0 8px 20px rgba(229, 25, 55, 0.24);
+    }
+    .apex-alert-ok-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #e51937 0%, #be123c 100%);
+      box-shadow: 0 8px 20px rgba(229, 25, 55, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .apex-alert-ok-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
     }
   </style>
 </head>
+  <!-- GLOBAL LOADING OVERLAY -->
+  <div id="apex-global-loading" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-32 h-28 rounded-2xl bg-[#181920]/95 border border-white/15 shadow-2xl flex flex-col items-center justify-center gap-2.5">
+      <div class="w-9 h-9 rounded-full border-[3px] border-white/15 border-t-rose-500 animate-spin"></div>
+      <span class="text-xs font-bold text-zinc-200 tracking-wide">loading...</span>
+    </div>
+  </div>
+
+  <!-- DIRECT SHARE APPS MODAL -->
+  <div id="apex-share-apps-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[2px] flex items-end justify-center p-3">
+    <div class="w-full max-w-[410px] bg-[#16171e] border border-white/15 rounded-3xl p-4 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+        <div>
+          <div class="text-xs font-black text-white">Share Invitation Link</div>
+          <div id="share-modal-link-preview" class="text-[10px] font-mono text-zinc-400 truncate max-w-[260px]"></div>
+        </div>
+        <button type="button" onclick="closeShareAppsModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <a id="share-app-whatsapp" href="#" target="_blank" rel="noopener noreferrer" onclick="closeShareAppsModal()" class="bg-[#12261a] hover:bg-[#183423] border border-emerald-500/35 rounded-2xl p-3 flex flex-col items-center gap-1.5 transition">
+          <span class="w-9 h-9 rounded-full bg-emerald-500 text-black font-black text-xs flex items-center justify-center">WA</span>
+          <span class="text-[11px] font-extrabold text-emerald-300">WhatsApp</span>
+        </a>
+
+        <a id="share-app-telegram" href="#" target="_blank" rel="noopener noreferrer" onclick="closeShareAppsModal()" class="bg-[#112233] hover:bg-[#162f47] border border-sky-500/35 rounded-2xl p-3 flex flex-col items-center gap-1.5 transition">
+          <span class="w-9 h-9 rounded-full bg-sky-500 text-black font-black text-xs flex items-center justify-center">TG</span>
+          <span class="text-[11px] font-extrabold text-sky-300">Telegram</span>
+        </a>
+
+        <button type="button" onclick="copyShareLinkDirect()" class="bg-[#24141b] hover:bg-[#311a24] border border-rose-500/35 rounded-2xl p-3 flex flex-col items-center gap-1.5 transition">
+          <span class="w-9 h-9 rounded-full bg-rose-500 text-white font-black text-xs flex items-center justify-center">CP</span>
+          <span class="text-[11px] font-extrabold text-rose-300">Copy Link</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="apex-styled-alert-modal" class="apex-styled-alert-backdrop" role="dialog" aria-modal="true">
+    <div class="apex-styled-alert-card">
+      <div id="apex-alert-badge" class="apex-alert-icon-badge info">!</div>
+      <div id="apex-alert-title" class="text-sm font-black text-white tracking-wide">Apex Club Notice</div>
+      <p id="apex-alert-msg" class="text-xs text-zinc-300 leading-relaxed mt-2 mb-4 whitespace-pre-line"></p>
+      <button type="button" onclick="closeApexStyledAlert()" class="apex-alert-ok-btn">OK</button>
+    </div>
+  </div>
+
 <body class="min-h-screen bg-[#09090a] flex justify-center text-white antialiased">
 
   <!-- ===================================================================== -->
-  <!-- 1. APP OPENING SPLASH SCREEN                                          -->
-  <!-- ===================================================================== -->
-  <div id="app-splash-screen" class="fixed inset-0 z-50 bg-[#0b0b0d] flex flex-col items-center justify-center p-6">
-    <div class="w-full max-w-[380px] flex flex-col items-center text-center space-y-5">
-      <div class="animate-splash-plane w-20 h-20 rounded-3xl bg-gradient-to-br from-[#e51937] to-[#881337] flex items-center justify-center shadow-[0_0_40px_rgba(229,25,55,0.45)] border border-rose-400/30">
-        <svg class="w-11 h-11 text-white -rotate-12" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+  <!-- 1. SPLASH SCREEN (SHOWN ONCE PER OPEN, CHECKS AUTH -> HOME OR REG)  -->
+  <div id="app-splash-screen" class="fixed inset-0 z-50 bg-[#0b0b0e] flex flex-col items-center justify-between py-14 px-6 text-center overflow-hidden">
+    <!-- Subtle Radar Trajectory Ring -->
+    <div class="pointer-events-none absolute w-72 h-72 rounded-full border border-[#e51937]/15 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+    <div class="pointer-events-none absolute w-48 h-48 rounded-full border border-[#e51937]/25 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+    <div class="relative z-10 flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-1 rounded-full">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="text-[10px] font-extrabold tracking-[0.2em] uppercase text-zinc-300">APEX CLUB LIVE</span>
+    </div>
+
+    <!-- Center Custom Red 'X' Aircraft Emblem -->
+    <div class="relative z-10 flex flex-col items-center space-y-4">
+      <div class="w-28 h-28 rounded-3xl bg-gradient-to-br from-[#1b1c22] to-[#0f1014] border border-[#e51937]/40 shadow-[0_0_50px_rgba(229,25,55,0.28)] flex items-center justify-center">
+        <!-- Custom Red 'X' Jet/Propeller Silhouette -->
+        <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Flight trail arc -->
+          <path d="M16 74 Q42 66 64 34" stroke="#e51937" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5" opacity="0.7"/>
+          <!-- Main aircraft fuselage & swept wings -->
+          <path d="M24 58 L42 50 L62 24 L69 27 L54 53 L74 58 L71 64 L49 60 L35 72 L29 69 L38 58 L22 63 Z" fill="#e51937"/>
+          <!-- Crisp 'X' mark on fuselage -->
+          <path d="M47 41 L54 48 M54 41 L47 48" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
         </svg>
       </div>
 
+      <div class="space-y-1">
+        <div class="text-white font-black text-2xl tracking-wider uppercase">
+          APEX AVIATOR CLUB
+        </div>
+        <p class="text-zinc-400 font-medium text-xs tracking-wide">
+          Precision flight calls &bull; Instant wallet flow
+        </p>
+      </div>
+
+      <div class="w-44 h-1 bg-zinc-800 rounded-full overflow-hidden">
+        <div id="splash-loader-bar" class="h-full bg-[#e51937] rounded-full transition-all duration-1000" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Tag -->
+    <div class="relative z-10 text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-500">
+      OFFICIAL MEMBER ACCESS
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. REGISTER & LOGIN SCREEN (CORAL-ROSE HEADER + CLEAN LIGHT FORM)     -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="hidden fixed inset-0 z-40 bg-[#f6f7f9] text-[#1f2937] flex justify-center overflow-y-auto">
+    <div class="w-full max-w-[430px] min-h-screen bg-[#f6f7f9] flex flex-col justify-between pb-8">
+
       <div>
-        <div class="flex items-center justify-center gap-2.5">
-          <span class="text-white font-black italic text-3xl tracking-tighter">UFC</span>
-          <span class="w-[1.5px] h-6 bg-white/30"></span>
-          <span class="aviator-wordmark text-3xl">Aviator</span>
+        <!-- Top Coral Header Bar -->
+        <div class="apex-header-grad px-4 pt-3 pb-5 text-white shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <button type="button" onclick="toggleAuthScreenMode()" class="w-8 h-8 flex items-center justify-center text-white/95 hover:text-white">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-full bg-[#e51937] border border-white flex items-center justify-center text-white font-black italic text-xs">X</span>
+              <span class="font-black italic text-lg tracking-tight text-white">APEX <span class="font-extrabold not-italic text-sm">CLUB</span></span>
+            </div>
+
+            <div class="flex items-center gap-1 text-xs font-extrabold bg-white/20 px-2.5 py-1 rounded-full">
+              <span>🇮🇳</span>
+              <span>EN</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Title & Subtitle -->
+          <div id="auth-heading-register">
+            <h1 class="text-xl font-extrabold text-white">Register</h1>
+            <p class="text-xs text-white/90 mt-0.5">Please register by phone number</p>
+          </div>
+          <div id="auth-heading-login" class="hidden">
+            <h1 class="text-xl font-extrabold text-white">Log in</h1>
+            <p class="text-xs text-white/90 mt-0.5">Please log in with your phone number or email</p>
+            <p class="text-xs text-white/90">If you forget your password, please contact customer service</p>
+          </div>
         </div>
-        <p class="text-[10px] font-extrabold tracking-[0.25em] text-zinc-400 uppercase mt-1">OFFICIAL PARTNERS</p>
+
+        <!-- REGISTER VIEW -->
+        <div id="register-view" class="px-4 pt-4 space-y-4">
+          <!-- Method Underline Tab -->
+          <div class="border-b-2 border-[#ff6f67] pb-2.5 flex flex-col items-center">
+            <span class="w-5 h-5 rounded bg-[#ff6f67]/20 text-[#ff5a52] flex items-center justify-center mb-1">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="text-xs font-extrabold text-[#ff5a52]">Register your phone</span>
+          </div>
+
+          <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+            <!-- Phone Number -->
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-[#374151] mb-1.5">
+                <i data-lucide="smartphone" class="w-4 h-4 text-[#ff6f67]"></i>
+                <span>Phone number</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <div class="h-11 px-3 rounded-xl bg-white border border-gray-200 flex items-center gap-1 text-xs font-bold text-gray-700 shrink-0">
+                  <span>+91</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400"></i>
+                </div>
+                <input id="reg-mobile" type="tel" maxlength="10" required placeholder="Please enter the phone number" class="w-full h-11 px-3.5 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#ff6f67]" />
+              </div>
+            </div>
+
+            <!-- Set Password -->
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-[#374151] mb-1.5">
+                <i data-lucide="lock" class="w-4 h-4 text-[#ff6f67]"></i>
+                <span>Set password</span>
+              </label>
+              <div class="relative flex items-center">
+                <input id="reg-pass" type="password" required placeholder="Set password" class="w-full h-11 pl-3.5 pr-10 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#ff6f67]" />
+                <button type="button" onclick="togglePassVisibility('reg-pass', this)" class="absolute right-3 text-gray-400 hover:text-gray-600">
+                  <i data-lucide="eye-off" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-[#374151] mb-1.5">
+                <i data-lucide="lock" class="w-4 h-4 text-[#ff6f67]"></i>
+                <span>Confirm password</span>
+              </label>
+              <div class="relative flex items-center">
+                <input id="reg-confirm-pass" type="password" required placeholder="Confirm password" class="w-full h-11 pl-3.5 pr-10 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#ff6f67]" />
+                <button type="button" onclick="togglePassVisibility('reg-confirm-pass', this)" class="absolute right-3 text-gray-400 hover:text-gray-600">
+                  <i data-lucide="eye-off" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Invite Code -->
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-[#374151] mb-1.5">
+                <i data-lucide="gift" class="w-4 h-4 text-[#ff6f67]"></i>
+                <span>Invite code</span>
+              </label>
+              <input id="reg-invite" type="text" value="APEX7066" class="w-full h-11 px-3.5 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 focus:outline-none focus:border-[#ff6f67]" />
+            </div>
+
+            <!-- Privacy Agreement -->
+            <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer pt-1">
+              <input id="reg-agree" type="checkbox" checked required class="w-4 h-4 rounded-full accent-[#ff6f67]" />
+              <span>I have read and agree <span class="text-[#ff5a52] font-semibold">【Privacy Agreement】</span></span>
+            </label>
+
+            <!-- Register Button -->
+            <button type="submit" class="w-full h-11 rounded-full apex-cta-grad text-white font-extrabold text-sm tracking-wide transition">
+              Register
+            </button>
+
+            <!-- Switch to Login Button -->
+            <button type="button" onclick="switchAuthMode('login')" class="w-full h-11 rounded-full bg-white border border-[#ff857e] text-xs font-bold text-gray-600 flex items-center justify-center gap-1.5 hover:bg-rose-50/40 transition">
+              <span>I have an account</span>
+              <span class="text-[#ff5a52] font-extrabold text-sm">Login</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- LOGIN VIEW -->
+        <div id="login-view" class="hidden space-y-4">
+          <!-- Phone Number / Email Tabs -->
+          <div class="grid grid-cols-2 bg-white border-b border-gray-200">
+            <button type="button" id="login-tab-phone" onclick="switchLoginIdentifierTab('phone')" class="py-3 flex flex-col items-center gap-1 border-b-2 border-[#ff6f67] text-[#ff5a52] text-xs font-extrabold">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              <span>Phone Number</span>
+            </button>
+            <button type="button" id="login-tab-email" onclick="switchLoginIdentifierTab('email')" class="py-3 flex flex-col items-center gap-1 border-b-2 border-transparent text-gray-400 text-xs font-bold">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+              <span>Email</span>
+            </button>
+          </div>
+
+          <form id="login-form" onsubmit="handleLoginSubmit(event)" class="px-4 space-y-4">
+            <!-- Phone Field -->
+            <div id="login-phone-group">
+              <label class="flex items-center gap-1.5 text-xs font-bold text-[#374151] mb-1.5">
+                <i data-lucide="smartphone" class="w-4 h-4 text-[#ff6f67]"></i>
+                <span>Phone number</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <div class="h-11 px-3 rounded-xl bg-white border border-gray-200 flex items-center gap-1 text-xs font-bold text-gray-700 shrink-0">
+                  <span>+91</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400"></i>
+                </div>
+                <input id="login-mobile" type="tel" maxlength="10" placeholder="Enter 10-digit phone number" class="w-full h-11 px-3.5 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#ff6f67]" />
+              </div>
+            </div>
+
+            <!-- Email Field (Optional Tab) -->
+            <div id="login-email-group" class="hidden">
+              <label class="flex items-center gap-1.5 text-xs font-bold text-[#374151] mb-1.5">
+                <i data-lucide="mail" class="w-4 h-4 text-[#ff6f67]"></i>
+                <span>Mail</span>
+              </label>
+              <input id="login-email" type="email" placeholder="please input your email" class="w-full h-11 px-3.5 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#ff6f67]" />
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-[#374151] mb-1.5">
+                <i data-lucide="lock" class="w-4 h-4 text-[#ff6f67]"></i>
+                <span>Password</span>
+              </label>
+              <div class="relative flex items-center">
+                <input id="login-pass" type="password" required placeholder="Password" class="w-full h-11 pl-3.5 pr-10 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#ff6f67]" />
+                <button type="button" onclick="togglePassVisibility('login-pass', this)" class="absolute right-3 text-gray-400 hover:text-gray-600">
+                  <i data-lucide="eye-off" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Remember Password & Forgot Password -->
+            <div class="flex items-center justify-between text-xs pt-0.5">
+              <label class="flex items-center gap-2 text-gray-600 font-semibold cursor-pointer">
+                <input id="login-remember" type="checkbox" checked class="w-4 h-4 rounded-full accent-[#ff6f67]" />
+                <span>Remember password</span>
+              </label>
+              <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="text-[#ff5a52] font-bold hover:underline">
+                Forgot password?
+              </a>
+            </div>
+
+            <!-- Log in Button -->
+            <button type="submit" class="w-full h-11 rounded-full apex-cta-grad text-white font-extrabold text-sm tracking-wide transition">
+              Log in
+            </button>
+
+            <!-- Register Button -->
+            <button type="button" onclick="switchAuthMode('register')" class="w-full h-11 rounded-full bg-white border border-[#ff857e] text-xs font-extrabold text-[#ff5a52] hover:bg-rose-50/40 transition">
+              Register
+            </button>
+          </form>
+        </div>
       </div>
 
-      <div class="w-52 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-        <div id="splash-bar" class="h-full bg-[#e51937] rounded-full transition-all duration-100" style="width: 0%"></div>
-      </div>
-
-      <button id="splash-play-btn" type="button" onclick="handleSplashPlayClick()" class="hidden px-7 py-2.5 rounded-full btn-spribe-green text-white font-black text-sm tracking-wide shadow-lg flex items-center gap-2">
-        <span>&#9658;</span>
-        <span>Play</span>
-      </button>
-
-      <div class="spribe-badge-box rounded-xl px-4 py-1.5 flex flex-col items-center">
-        <div class="flex items-center gap-1">
-          <span class="w-3.5 h-3.5 rounded-sm bg-emerald-500 text-black font-black text-[9px] flex items-center justify-center">S</span>
-          <span class="text-[11px] font-black tracking-wider text-white">SPRIBE</span>
-        </div>
-        <div class="bg-emerald-500 text-black text-[8px] font-extrabold px-2 py-[1px] rounded-sm mt-0.5">
-          Official Game ✓
-        </div>
+      <!-- Floating Support Bubble -->
+      <div class="px-4 flex justify-end pt-4">
+        <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" title="Customer Support" class="w-12 h-12 rounded-full bg-white shadow-lg border border-rose-100 flex items-center justify-center text-[#ff5a52] hover:scale-105 transition">
+          <i data-lucide="message-square-more" class="w-6 h-6"></i>
+        </a>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 2. LOGIN & REGISTER SCREEN                                            -->
+  <!-- 2B. APEX AVIATOR CLUB DASHBOARD + BOTTOM NAVIGATION (5 TABS)           -->
   <!-- ===================================================================== -->
-  <div id="auth-screen" class="hidden fixed inset-0 z-40 bg-[#09090b] flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-[390px] bg-[#141518] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-5">
-      <div class="text-center space-y-1.5">
-        <div class="aviator-wordmark text-3xl">Aviator</div>
-        <p id="auth-subtitle" class="text-xs text-zinc-400">Sign in to your account to continue</p>
-      </div>
+  <div id="club-home-dashboard" class="hidden w-full max-w-[430px] min-h-screen bg-[#0c0d10] text-white flex flex-col justify-between pb-24 shadow-2xl relative">
 
-      <!-- Auth Tabs -->
-      <div class="grid grid-cols-2 bg-[#0b0c0e] p-1 rounded-full border border-white/10 text-xs font-extrabold">
-        <button id="auth-tab-login" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-full bg-[#e51937] text-white transition">Login</button>
-        <button id="auth-tab-register" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-full text-zinc-400 hover:text-white transition">Register</button>
-      </div>
-
-      <!-- Login Form -->
-      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5">
-        <div>
-          <label class="text-[11px] font-semibold text-zinc-300 block mb-1">Mobile Number</label>
-          <div class="flex items-center bg-[#0b0c0e] border border-white/10 focus-within:border-rose-500 rounded-xl px-3 h-11 transition">
-            <span class="text-xs font-extrabold text-zinc-400 pr-2.5 border-r border-white/10">+91</span>
-            <input id="login-mobile" type="tel" maxlength="10" required placeholder="10-digit mobile number" class="w-full bg-transparent pl-2.5 text-sm font-bold text-white placeholder:text-zinc-600 focus:outline-none" />
+    <!-- ==================== TAB 1: HOME (DEFAULT) ==================== -->
+    <div id="club-tab-home" class="club-tab-view space-y-4">
+      <header class="bg-[#14151a] border-b border-white/10 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-[#e51937] flex items-center justify-center text-white font-black italic text-xs shadow">X</span>
+          <div>
+            <div class="font-black text-sm tracking-tight text-white leading-none">Apex <span class="text-rose-400">Aviator Club</span></div>
+            <div id="dash-player-label" class="text-[10px] text-zinc-400 font-semibold mt-0.5">Member</div>
           </div>
         </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-[11px] font-semibold text-zinc-300">Password</label>
-            <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-sky-400 hover:text-sky-300">
-              Forgot Password?
+        <div class="flex items-center gap-2">
+          <div class="bg-[#0b0c0e] border border-white/10 rounded-full px-3 py-1 flex items-center gap-1">
+            <span id="dash-wallet-balance" class="text-xs font-black text-emerald-400">0.00</span>
+            <span class="text-[10px] font-bold text-zinc-400">INR</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Featured Open Aviator Card -->
+      <div class="px-4 pt-2">
+        <div class="bg-[#15161c] border border-rose-500/30 rounded-3xl overflow-hidden shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
+          <div onclick="showApexLoading(350); launchAviatorFromDashboard()" class="relative w-full h-56 bg-[#0b0b0e] cursor-pointer overflow-hidden group">
+            <img
+              id="aviator-card-photo"
+              src="aviator-banner.jpg"
+              alt="Apex Aviator Game"
+              onerror="handleAviatorCardImgError(this)"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#15161c] via-black/20 to-transparent"></div>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-black text-white tracking-tight">Aviator Official</h2>
+                <p class="text-xs text-zinc-400">Apex Aviator Club • Instant Cashout</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-[11px] font-extrabold text-rose-300">
+                SPRIBE
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onclick="showApexLoading(350); launchAviatorFromDashboard()"
+              class="w-full h-12 rounded-2xl btn-spribe-green font-black text-base text-white tracking-wide shadow-lg flex items-center justify-center gap-2"
+            >
+              <span>&#9658;</span>
+              <span>Open Aviator</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: REFER / PROMOTION ==================== -->
+    <div id="club-tab-refer" class="club-tab-view hidden space-y-4">
+      <header class="bg-[#14151a] border-b border-white/10 px-4 py-3.5 flex items-center justify-between">
+        <div class="w-6"></div>
+        <h2 class="text-base font-black text-white tracking-wide">Refer &amp; Earn</h2>
+        <button type="button" onclick="copyReferralInviteLink()" class="text-rose-400 hover:text-rose-300">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+      </header>
+
+      <!-- Commission Summary Card -->
+      <div class="px-4">
+        <div class="bg-gradient-to-br from-[#231218] via-[#17181f] to-[#121318] border border-rose-500/30 rounded-3xl p-4 text-center space-y-2.5 shadow-xl">
+          <div class="text-3xl font-black text-white" id="refer-commission-amt">₹0.00</div>
+          <div class="inline-block bg-black/50 border border-rose-500/30 rounded-full px-3.5 py-1 text-[11px] font-bold text-rose-300">
+            Total Refer Commission
+          </div>
+          <p class="text-[11px] text-zinc-400">Invite friends to Apex Aviator Club &amp; earn instant referral bonus</p>
+
+          <!-- Direct vs Team Subordinates Box -->
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <div class="bg-[#101116] border border-white/10 rounded-2xl p-3 space-y-1.5">
+              <div class="text-[11px] font-extrabold text-rose-400 border-b border-white/10 pb-1">Direct Referrals</div>
+              <div>
+                <div class="text-sm font-black text-white" id="refer-direct-count">0</div>
+                <div class="text-[10px] text-zinc-400">Registered</div>
+              </div>
+              <div>
+                <div class="text-sm font-black text-emerald-400" id="refer-direct-deposit">₹0</div>
+                <div class="text-[10px] text-zinc-400">Deposit Amount</div>
+              </div>
+            </div>
+
+            <div class="bg-[#101116] border border-white/10 rounded-2xl p-3 space-y-1.5">
+              <div class="text-[11px] font-extrabold text-amber-400 border-b border-white/10 pb-1">Team Network</div>
+              <div>
+                <div class="text-sm font-black text-white" id="refer-team-count">0</div>
+                <div class="text-[10px] text-zinc-400">Total Team</div>
+              </div>
+              <div>
+                <div class="text-sm font-black text-emerald-400" id="refer-team-deposit">₹0</div>
+                <div class="text-[10px] text-zinc-400">Team Deposits</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invitation Link CTA -->
+      <div class="px-4 space-y-2.5">
+        <button type="button" onclick="copyReferralInviteLink()" class="w-full h-11 rounded-full bg-gradient-to-r from-[#e51937] to-[#be123c] text-white font-black text-xs tracking-wider uppercase shadow-lg">
+          Copy Invitation Link
+        </button>
+
+        <div class="bg-[#15161c] border border-white/10 rounded-2xl divide-y divide-white/5 overflow-hidden text-xs">
+          <div class="px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </span>
+              <span class="font-bold text-zinc-200">Invitation Code</span>
+            </div>
+            <button type="button" onclick="copyReferralInviteCode()" class="flex items-center gap-1.5 font-mono font-extrabold text-rose-300">
+              <span id="refer-invite-code-label">APEX7066</span>
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <div onclick="switchClubBottomTab('profit'); setTimeout(() => document.getElementById('profile-transactions-ledger')?.scrollIntoView({ behavior: 'smooth' }), 120)" class="px-4 py-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              </span>
+              <span class="font-bold text-zinc-200">Commission &amp; Profit Detail</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+          </div>
+
+          <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="px-4 py-3 flex items-center justify-between hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+              </span>
+              <span class="font-bold text-zinc-200">Agent Customer Service</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: GIFT / ACTIVITY ==================== -->
+    <div id="club-tab-gift" class="club-tab-view hidden space-y-4">
+      <header class="bg-[#14151a] border-b border-white/10 px-4 py-3.5 text-center">
+        <h2 class="text-base font-black text-white tracking-wide">Gifts &amp; Rewards</h2>
+      </header>
+
+      <div class="px-4 space-y-3">
+        <!-- Gift Redeem Box -->
+        <div class="bg-[#15161c] border border-amber-500/30 rounded-3xl p-4 space-y-3 shadow-xl">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+              <i data-lucide="gift" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-black text-white">Redeem Gift Code</h3>
+              <p class="text-[11px] text-zinc-400">Enter official Apex Club promo or gift code</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="gift-code-input" type="text" placeholder="Enter gift code (e.g. APEX50)" class="flex-1 h-10 px-3 rounded-xl bg-[#0b0c0e] border border-white/15 text-xs font-bold uppercase text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400" />
+            <button type="button" onclick="redeemClubGiftCode()" class="px-4 h-10 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-extrabold text-xs">
+              Claim
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Check-in & Activity Rewards -->
+        <div class="bg-[#15161c] border border-white/10 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400">Club Activity Bonuses</span>
+            <span class="text-[10px] font-bold text-zinc-400">Daily Active</span>
+          </div>
+
+          <div class="bg-[#101116] border border-white/10 rounded-2xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-white">First Deposit Bonus</div>
+              <div class="text-[10px] text-zinc-400">Deposit ₹500+ &amp; get instant VIP status</div>
+            </div>
+            <button type="button" onclick="showApexLoading(); window.location.href='deposit.html'" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]">
+              Deposit
+            </button>
+          </div>
+
+          <div class="bg-[#101116] border border-white/10 rounded-2xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-white">Telegram Signal Channel</div>
+              <div class="text-[10px] text-zinc-400">Join Apex Aviator Club live round calls</div>
+            </div>
+            <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-[11px]">
+              Join
             </a>
           </div>
-          <input id="login-pass" type="password" required placeholder="Enter your password" class="w-full h-11 px-3.5 rounded-xl bg-[#0b0c0e] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-rose-500 transition" />
         </div>
+      </div>
+    </div>
 
-        <button type="submit" class="w-full h-11 rounded-full btn-spribe-green font-extrabold text-sm text-white shadow-lg mt-1">
-          Login
-        </button>
-      </form>
+    <!-- ==================== TAB 4: PROFIT / WALLET STATS ==================== -->
+    <div id="club-tab-profit" class="club-tab-view hidden space-y-4">
+      <header class="bg-[#14151a] border-b border-white/10 px-4 py-3.5 text-center">
+        <h2 class="text-base font-black text-white tracking-wide">Profit &amp; Wallet</h2>
+      </header>
 
-      <!-- Register Form -->
-      <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
-        <div>
-          <label class="text-[11px] font-semibold text-zinc-300 block mb-1">Full Name</label>
-          <input id="reg-name" type="text" required placeholder="Enter your full name" class="w-full h-11 px-3.5 rounded-xl bg-[#0b0c0e] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500 transition" />
-        </div>
+      <div class="px-4 space-y-3.5">
+        <!-- Total Balance & Profit Summary Card -->
+        <div class="bg-gradient-to-br from-[#1b1c24] to-[#121318] border border-emerald-500/30 rounded-3xl p-5 text-center space-y-3 shadow-xl">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-2xl font-black text-white" id="profit-total-balance">₹0.00</div>
+            <div class="text-[11px] text-zinc-400 font-semibold">Total Available Balance</div>
+          </div>
 
-        <div>
-          <label class="text-[11px] font-semibold text-zinc-300 block mb-1">Mobile Number</label>
-          <div class="flex items-center bg-[#0b0c0e] border border-white/10 focus-within:border-emerald-500 rounded-xl px-3 h-11 transition">
-            <span class="text-xs font-extrabold text-zinc-400 pr-2.5 border-r border-white/10">+91</span>
-            <input id="reg-mobile" type="tel" maxlength="10" required placeholder="10-digit mobile number" class="w-full bg-transparent pl-2.5 text-sm font-bold text-white placeholder:text-zinc-600 focus:outline-none" />
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs">
+            <div>
+              <div class="font-black text-amber-400" id="profit-total-withdrawn">₹0.00</div>
+              <div class="text-[10px] text-zinc-400">Total Withdrawal</div>
+            </div>
+            <div>
+              <div class="font-black text-emerald-400" id="profit-total-deposited">₹0.00</div>
+              <div class="text-[10px] text-zinc-400">Total Deposit</div>
+            </div>
           </div>
         </div>
 
-        <div>
-          <label class="text-[11px] font-semibold text-zinc-300 block mb-1">Password</label>
-          <input id="reg-pass" type="password" required placeholder="Create password" class="w-full h-11 px-3.5 rounded-xl bg-[#0b0c0e] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500 transition" />
+        <!-- Net Profit & Wager Progress Rings -->
+        <div class="bg-[#15161c] border border-white/10 rounded-3xl p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-[#101116] border border-emerald-500/25 rounded-2xl p-3 space-y-1">
+              <div class="text-xs font-extrabold text-emerald-400">Net Aviator Profit</div>
+              <div class="text-base font-black text-white" id="profit-net-win">₹0.00</div>
+              <div class="text-[10px] text-zinc-400">Total Wins Credited</div>
+            </div>
+
+            <div class="bg-[#101116] border border-rose-500/25 rounded-2xl p-3 space-y-1">
+              <div class="text-xs font-extrabold text-rose-400">Play Wager Left</div>
+              <div class="text-base font-black text-white" id="profit-wager-left">₹0.00</div>
+              <div class="text-[10px] text-zinc-400">Before Withdrawal</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="showApexLoading(350); launchAviatorFromDashboard()" class="w-full h-11 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-black font-black text-xs tracking-wide shadow">
+            Play Aviator &amp; Boost Profit
+          </button>
+
+          <!-- 4 Quick Action Icons -->
+          <div class="grid grid-cols-4 gap-2 pt-2 text-center">
+            <button type="button" onclick="showApexLoading(); window.location.href='deposit.html'" class="flex flex-col items-center gap-1.5">
+              <span class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                <i data-lucide="arrow-down-circle" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[10px] font-bold text-zinc-300">Deposit</span>
+            </button>
+
+            <button type="button" onclick="showApexLoading(); window.location.href='withdraw.html'" class="flex flex-col items-center gap-1.5">
+              <span class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                <i data-lucide="arrow-up-circle" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[10px] font-bold text-zinc-300">Withdraw</span>
+            </button>
+
+            <button type="button" onclick="showApexLoading(); window.location.href='deposit.html'" class="flex flex-col items-center gap-1.5">
+              <span class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[10px] font-bold text-zinc-300">Deposit<br/>History</span>
+            </button>
+
+            <button type="button" onclick="showApexLoading(); window.location.href='withdraw.html'" class="flex flex-col items-center gap-1.5">
+              <span class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[10px] font-bold text-zinc-300">Withdrawal<br/>History</span>
+            </button>
+          </div>
+        <!-- All Transactions Ledger (Deposits, Withdrawals, Bets) -->
+        <div id="profile-transactions-ledger" class="bg-[#15161c] border border-white/10 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="list-ordered" class="w-4 h-4 text-emerald-400"></i>
+              <h3 class="text-xs font-black uppercase tracking-wider text-white">All Transactions</h3>
+            </div>
+            <span id="all-txns-count-badge" class="text-[10px] font-bold text-zinc-300 bg-white/5 px-2.5 py-0.5 rounded-full">0</span>
+          </div>
+
+          <div id="profile-all-transactions-list" class="space-y-2 max-h-72 overflow-y-auto">
+            <div class="py-5 text-center text-xs text-zinc-500">No transactions yet</div>
+          </div>
         </div>
 
-        <button type="submit" class="w-full h-11 rounded-full btn-spribe-green font-extrabold text-sm text-white shadow-lg mt-1">
-          Register Account
-        </button>
-      </form>
+        </div>
+      </div>
     </div>
+
+    <!-- ==================== TAB 5: PROFILE / ACCOUNT ==================== -->
+    <div id="club-tab-profile" class="club-tab-view hidden min-h-[760px] flex flex-col justify-between space-y-5 pb-6">
+      <div class="space-y-5">
+        <!-- Member Header -->
+        <div class="bg-gradient-to-b from-[#1a1518] to-[#131419] border-b border-white/10 px-5 pt-6 pb-5 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-full bg-[#e51937] border border-white/25 flex items-center justify-center text-white font-black italic text-xl shadow-md shrink-0">
+              X
+            </div>
+            <div class="space-y-1">
+              <div id="profile-member-name" class="text-base font-black text-white tracking-tight">MEMBER</div>
+              <div class="text-xs font-mono text-zinc-300 flex items-center gap-2">
+                <span>UID: <strong id="profile-member-uid" class="text-amber-300">000000</strong></span>
+                <button type="button" onclick="copyMemberUid()" title="Copy UID" class="text-zinc-400 hover:text-white">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="text-[11px] text-zinc-400">
+                Phone: <span id="profile-member-mobile" class="font-mono text-zinc-300">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Balance & Quick Actions -->
+          <div class="bg-[#0d0e12] border border-white/10 rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-zinc-400 font-medium">Wallet balance</div>
+                <div id="profile-total-balance" class="text-xl font-black text-white mt-0.5">₹0.00</div>
+              </div>
+              <button type="button" onclick="refreshClubDashboardStats()" title="Refresh" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-300">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-white/10">
+              <button type="button" onclick="showApexLoading(); window.location.href='deposit.html'" class="h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>Deposit</span>
+              </button>
+
+              <button type="button" onclick="showApexLoading(); window.location.href='withdraw.html'" class="h-10 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                <span>Withdraw</span>
+              </button>
+
+              <button type="button" onclick="switchClubBottomTab('profit')" class="h-10 rounded-xl bg-[#181920] hover:bg-[#20222b] border border-white/10 text-zinc-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="wallet" class="w-3.5 h-3.5 text-rose-400"></i>
+                <span>Wallet</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account Records -->
+        <div class="px-4 space-y-2.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 px-1">Records</div>
+          <div class="bg-[#14151b] border border-white/10 rounded-2xl divide-y divide-white/10 overflow-hidden text-xs">
+            <button type="button" onclick="showApexLoading(350); launchAviatorFromDashboard()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/[0.03] transition">
+              <div class="flex items-center gap-3">
+                <i data-lucide="plane" class="w-4 h-4 text-rose-400"></i>
+                <span class="font-bold text-zinc-200">Game history</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+            </button>
+
+            <button type="button" onclick="switchClubBottomTab('profit'); setTimeout(() => document.getElementById('profile-transactions-ledger')?.scrollIntoView({ behavior: 'smooth' }), 120)" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/[0.03] transition">
+              <div class="flex items-center gap-3">
+                <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-400"></i>
+                <span class="font-bold text-zinc-200">Transactions</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+            </button>
+
+            <button type="button" onclick="showApexLoading(); window.location.href='deposit.html'" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/[0.03] transition">
+              <div class="flex items-center gap-3">
+                <i data-lucide="arrow-down-left" class="w-4 h-4 text-sky-400"></i>
+                <span class="font-bold text-zinc-200">Deposit history</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+            </button>
+
+            <button type="button" onclick="showApexLoading(); window.location.href='withdraw.html'" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/[0.03] transition">
+              <div class="flex items-center gap-3">
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-amber-400"></i>
+                <span class="font-bold text-zinc-200">Withdrawal history</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Account & Support -->
+        <div class="px-4 space-y-2.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 px-1">Account &amp; Support</div>
+          <div class="bg-[#14151b] border border-white/10 rounded-2xl divide-y divide-white/10 overflow-hidden text-xs">
+            <button type="button" onclick="switchClubBottomTab('gift')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-white/[0.03] transition">
+              <div class="flex items-center gap-3">
+                <i data-lucide="gift" class="w-4 h-4 text-amber-400"></i>
+                <span class="font-bold text-zinc-200">Gift codes</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+            </button>
+
+            <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-white/[0.03] transition">
+              <div class="flex items-center gap-3">
+                <i data-lucide="headphones" class="w-4 h-4 text-rose-400"></i>
+                <span class="font-bold text-zinc-200">Customer service</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Out -->
+      <div class="px-4 pt-3">
+        <button type="button" onclick="logoutUser()" class="w-full h-11 rounded-full bg-[#191518] hover:bg-[#241b20] border border-rose-500/35 text-rose-300 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+          <i data-lucide="power" class="w-4 h-4"></i>
+          <span>Log out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== FIXED BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-[#14151a]/95 backdrop-blur-md border-t border-white/10 px-2 h-16 grid grid-cols-5 items-center text-[10px] font-bold">
+      <button type="button" id="nav-btn-refer" onclick="switchClubBottomTab('refer')" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Refer</span>
+      </button>
+
+      <button type="button" id="nav-btn-gift" onclick="switchClubBottomTab('gift')" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+        <i data-lucide="gift" class="w-4 h-4"></i>
+        <span>Gift</span>
+      </button>
+
+      <button type="button" id="nav-btn-home" onclick="switchClubBottomTab('home')" class="flex flex-col items-center justify-center -mt-4">
+        <span id="nav-home-pill" class="w-12 h-12 rounded-full bg-[#e51937] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(229,25,55,0.5)] border-2 border-[#0c0d10]">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </span>
+        <span id="nav-home-label" class="text-rose-400 font-extrabold mt-0.5">Home</span>
+      </button>
+
+      <button type="button" id="nav-btn-profit" onclick="switchClubBottomTab('profit')" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+        <span>Profit</span>
+      </button>
+
+      <button type="button" id="nav-btn-profile" onclick="switchClubBottomTab('profile')" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+        <i data-lucide="user" class="w-4 h-4"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. MAIN AVIATOR GAME VIEWPORT                                         -->
+  <!-- 3. MAIN APEX AVIATOR CLUB GAME VIEWPORT                               -->
   <!-- ===================================================================== -->
   <div id="main-game-shell" class="hidden w-full max-w-[430px] bg-[#141516] min-h-screen relative pb-8 shadow-2xl overflow-x-hidden">
     
-    <!-- TOP PLATFORM BAR WITH DEPOSIT & WITHDRAWAL BUTTONS -->
-    <div class="bg-[#111214] px-3 h-12 flex items-center justify-between border-b border-white/5">
+    <!-- CLEAN GAME HEADER (HOME + BALANCE + SETTINGS ONLY) -->
+    <header class="sticky top-0 z-30 bg-[#1b1c1d] px-3 h-11 flex items-center justify-between border-b border-white/5">
       <div class="flex items-center gap-2">
-        <div class="flex items-center gap-1.5 select-none">
-          <span class="w-5 h-5 rounded bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-black font-black text-xs italic">M</span>
-          <span class="font-extrabold text-sm tracking-tight text-white">maan<span class="text-orange-400">.win</span></span>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button onclick="openWalletModal('deposit')" class="flex items-center gap-1 bg-[#16a34a] hover:bg-[#15803d] px-3 py-1.5 rounded-lg text-xs font-extrabold text-white shadow transition">
-          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-          <span>Deposit</span>
+        <button type="button" onclick="backToClubDashboard()" title="Dashboard" class="w-7 h-7 rounded-lg bg-[#252628] hover:bg-[#323336] border border-white/10 flex items-center justify-center text-zinc-200">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
         </button>
-
-        <button onclick="openWalletModal('withdraw')" class="flex items-center gap-1 bg-[#252628] hover:bg-[#323336] border border-white/15 px-3 py-1.5 rounded-lg text-xs font-extrabold text-amber-400 transition">
-          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-          <span>Withdrawal</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- AVIATOR SUB-HEADER BAR (No DEMO tag) -->
-    <header class="sticky top-0 z-30 bg-[#1b1c1d] px-3 h-10 flex items-center justify-between border-b border-white/5">
-      <div class="flex items-center gap-2">
         <span class="aviator-wordmark text-[20px]">Aviator</span>
-        <span id="header-player-name" class="text-[10px] font-semibold text-zinc-400 truncate max-w-[90px]">Player</span>
+        <span id="header-player-name" class="text-[10px] font-semibold text-zinc-400 truncate max-w-[85px]">Player</span>
       </div>
 
       <div class="flex items-center gap-1.5">
-        <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" title="Support Bot" class="flex items-center gap-1 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 px-2 py-1 rounded-full text-[10px] font-bold">
-          <i data-lucide="headphones" class="w-3 h-3"></i>
-          <span>Support</span>
-        </a>
-        <button onclick="openWalletModal('deposit')" class="flex items-center gap-1 bg-[#141516] px-2.5 py-0.5 rounded-full border border-white/10">
+        <div class="flex items-center gap-1 bg-[#141516] px-2.5 py-1 rounded-full border border-white/10">
           <span id="wallet-balance" class="text-[13px] font-extrabold text-[#28a745]">0.00</span>
           <span class="text-[11px] font-semibold text-zinc-400">INR</span>
-        </button>
+        </div>
 
-
-
-        <button onclick="openGameSettingsModal()" title="Settings" class="w-6 h-6 rounded-full bg-[#252628] flex items-center justify-center text-zinc-200 hover:text-white border border-white/10">
+        <button onclick="openGameSettingsModal()" title="Settings" class="w-7 h-7 rounded-full bg-[#252628] flex items-center justify-center text-zinc-200 hover:text-white border border-white/10">
           <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-        </button>
-
-        <button onclick="logoutUser()" title="Logout" class="w-6 h-6 rounded-full bg-[#252628] flex items-center justify-center text-rose-400 hover:text-rose-300 border border-white/10">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
         </button>
       </div>
     </header>
@@ -255,8 +1002,8 @@
 
         <!-- WAITING / LOADING SCREEN OVERLAY -->
         <div id="waiting-overlay" class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-10 pb-3">
-          <div class="flex items-center gap-2.5">
-            <span class="text-white font-black italic text-[24px] tracking-tighter leading-none">UFC</span>
+          <div class="flex items-center gap-2">
+            <span class="text-white font-black italic text-[20px] tracking-tighter leading-none">APEX CLUB</span>
             <span class="w-[1.5px] h-5 bg-white/40 inline-block"></span>
             <span class="aviator-wordmark text-[23px] leading-none">Aviator</span>
           </div>
@@ -435,25 +1182,9 @@
       </div>
     </div>
 
-    <!-- TELEGRAM SUPPORT BAR (@InvestProSupport_Bot) -->
-    <div class="px-2 pt-2.5">
-      <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="w-full bg-[#1b1c1d] hover:bg-[#232427] border border-sky-500/25 rounded-2xl px-3.5 py-2.5 flex items-center justify-between transition">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center">
-            <i data-lucide="message-circle" class="w-4 h-4"></i>
-          </span>
-          <div>
-            <div class="text-xs font-extrabold text-white">Need Help? Contact Support</div>
-            <div class="text-[10px] font-mono text-sky-400">@InvestProSupport_Bot</div>
-          </div>
-        </div>
-        <span class="text-[11px] font-extrabold text-sky-300 bg-sky-500/15 px-3 py-1 rounded-full">Chat &rarr;</span>
-      </a>
-    </div>
 
-    <!-- =================================================================== -->
-    <!-- GAME SETTINGS MODAL (SOUND & MUSIC ONLY - NO ANIMATION TOGGLE)        -->
-    <!-- =================================================================== -->
+
+    <!-- GAME SETTINGS MODAL -->
     <div id="game-settings-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
       <div class="w-full max-w-[350px] bg-[#1b1c1d] border border-white/10 rounded-3xl p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
@@ -462,7 +1193,6 @@
         </div>
 
         <div class="bg-[#141516] rounded-2xl border border-white/10 divide-y divide-white/10 overflow-hidden">
-          <!-- Sound Toggle (Takeoff & Crash SFX) -->
           <div class="flex items-center justify-between px-4 py-3.5">
             <div class="flex items-center gap-3">
               <i data-lucide="volume-2" class="w-4 h-4 text-zinc-300"></i>
@@ -474,7 +1204,6 @@
             </label>
           </div>
 
-          <!-- Music Toggle (Background Music) -->
           <div class="flex items-center justify-between px-4 py-3.5">
             <div class="flex items-center gap-3">
               <i data-lucide="music" class="w-4 h-4 text-zinc-300"></i>
@@ -486,12 +1215,10 @@
             </label>
           </div>
         </div>
-
-
       </div>
     </div>
 
-    <!-- CASH OUT WIN TOAST (TWO-LINE ALIGNED: TOP = LABEL & X, BOTTOM = PAYOUT) -->
+    <!-- CASH OUT WIN TOAST -->
     <div id="win-toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[#112618] border border-emerald-400/90 rounded-2xl px-4 py-2.5 shadow-2xl flex flex-col items-center justify-center min-w-[168px] text-center space-y-1">
       <div class="flex items-center justify-center gap-2">
         <span class="text-[10px] text-emerald-300 font-extrabold uppercase tracking-wider">Cashed Out</span>
@@ -502,159 +1229,611 @@
       </div>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- DEPOSIT & WITHDRAWAL MODAL (WITH QR + WAGERING REQUIREMENT)         -->
-    <!-- =================================================================== -->
-    <div id="wallet-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-      <div class="w-full max-w-[380px] bg-[#1b1c1d] border border-white/10 rounded-3xl p-5 space-y-4 shadow-2xl">
-        <div class="flex items-center justify-between">
-          <div class="flex gap-2 bg-[#141516] p-1 rounded-full border border-white/5 text-xs font-bold">
-            <button id="w-tab-deposit" onclick="openWalletModal('deposit')" class="px-4 py-1.5 rounded-full bg-[#16a34a] text-white">Deposit</button>
-            <button id="w-tab-withdraw" onclick="openWalletModal('withdraw')" class="px-4 py-1.5 rounded-full text-zinc-400">Withdrawal</button>
-          </div>
-          <button onclick="closeWalletModal()" class="text-zinc-400 hover:text-white text-2xl leading-none">&times;</button>
-        </div>
-
-        <!-- DEPOSIT VIEW (WITH DEMO QR CODE) -->
-        <div id="deposit-section" class="space-y-3">
-          <div class="bg-[#141516] p-3.5 rounded-2xl border border-emerald-500/25 flex flex-col items-center text-center space-y-2">
-            <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Scan UPI QR to Deposit</div>
-            
-            <!-- Clean Crisp SVG QR Code -->
-            <div class="bg-white p-2.5 rounded-xl shadow-md">
-              <svg id="demo-qr-svg" class="w-32 h-32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                <rect width="100" height="100" fill="#ffffff"/>
-                <!-- Corner Finder Squares -->
-                <rect x="6" y="6" width="26" height="26" fill="none" stroke="#000" stroke-width="5"/>
-                <rect x="13" y="13" width="12" height="12" fill="#000"/>
-                <rect x="68" y="6" width="26" height="26" fill="none" stroke="#000" stroke-width="5"/>
-                <rect x="75" y="13" width="12" height="12" fill="#000"/>
-                <rect x="6" y="68" width="26" height="26" fill="none" stroke="#000" stroke-width="5"/>
-                <rect x="13" y="75" width="12" height="12" fill="#000"/>
-                <!-- Data Modules -->
-                <rect x="40" y="8" width="6" height="6" fill="#000"/><rect x="52" y="8" width="6" height="12" fill="#000"/>
-                <rect x="40" y="20" width="6" height="12" fill="#000"/><rect x="46" y="26" width="12" height="6" fill="#000"/>
-                <rect x="8" y="40" width="12" height="6" fill="#000"/><rect x="26" y="40" width="6" height="12" fill="#000"/>
-                <rect x="40" y="40" width="20" height="20" rx="3" fill="#e51937"/>
-                <text x="50" y="53" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">UPI</text>
-                <rect x="68" y="40" width="12" height="6" fill="#000"/><rect x="86" y="40" width="8" height="12" fill="#000"/>
-                <rect x="68" y="52" width="6" height="10" fill="#000"/><rect x="78" y="56" width="14" height="6" fill="#000"/>
-                <rect x="40" y="68" width="6" height="12" fill="#000"/><rect x="52" y="68" width="12" height="6" fill="#000"/>
-                <rect x="46" y="84" width="14" height="8" fill="#000"/><rect x="68" y="72" width="12" height="12" fill="#000"/>
-                <rect x="84" y="76" width="10" height="16" fill="#000"/><rect x="68" y="88" width="12" height="6" fill="#000"/>
-              </svg>
-            </div>
-
-            <div class="flex items-center gap-2 bg-black/40 px-3 py-1 rounded-full border border-white/10">
-              <span id="display-upi" class="font-mono font-bold text-emerald-400 text-xs">Q405136300@ybl</span>
-              <button onclick="copyUpiId()" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">Copy</button>
-              <button onclick="openUpiIntentApp()" class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded font-bold">Pay UPI</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-5 gap-1">
-            <button onclick="document.getElementById('dep-amt-input').value=1" class="py-1.5 rounded-lg bg-emerald-600/30 border border-emerald-500/40 hover:bg-emerald-600/50 text-[11px] font-extrabold text-emerald-300">₹1</button>
-            <button onclick="document.getElementById('dep-amt-input').value=100" class="py-1.5 rounded-lg bg-[#252628] hover:bg-[#323336] text-[11px] font-bold">₹100</button>
-            <button onclick="document.getElementById('dep-amt-input').value=300" class="py-1.5 rounded-lg bg-[#252628] hover:bg-[#323336] text-[11px] font-bold">₹300</button>
-            <button onclick="document.getElementById('dep-amt-input').value=500" class="py-1.5 rounded-lg bg-[#252628] hover:bg-[#323336] text-[11px] font-bold">₹500</button>
-            <button onclick="document.getElementById('dep-amt-input').value=1000" class="py-1.5 rounded-lg bg-[#252628] hover:bg-[#323336] text-[11px] font-bold">₹1000</button>
-          </div>
-
-          <div>
-            <label class="text-[11px] text-zinc-400 block mb-1">Deposit Amount (₹)</label>
-            <input id="dep-amt-input" type="number" value="1" min="1" placeholder="Enter amount" class="w-full h-10 px-3 rounded-xl bg-[#141516] border border-white/10 text-white text-sm font-bold focus:outline-none focus:border-emerald-500" />
-          </div>
-
-          <div>
-            <label class="text-[11px] text-zinc-400 block mb-1">12-Digit UTR / Transaction Ref No.</label>
-            <input id="dep-utr-input" type="text" placeholder="Enter 12-digit UTR number" class="w-full h-10 px-3 rounded-xl bg-[#141516] border border-white/10 text-white text-sm focus:outline-none focus:border-emerald-500" />
-          </div>
-
-          <button onclick="submitDepositRequest()" class="w-full h-10 rounded-full btn-spribe-green font-extrabold text-sm text-white">
-            Submit Deposit
-          </button>
-        </div>
-
-        <!-- WITHDRAWAL VIEW (UPI / BANK SAVED METHOD + PENCIL EDIT + MIN ₹100 + WAGERING) -->
-        <div id="withdraw-section" class="hidden space-y-3">
-          <div class="bg-[#141516] p-3 rounded-2xl border border-white/10 flex items-center justify-between text-xs">
-            <span class="text-zinc-400">Available Balance:</span>
-            <span id="w-avail-bal" class="text-base font-extrabold text-[#28a745]">₹0.00</span>
-          </div>
-
-          <!-- SAVED METHOD CARD (SHOWN WHEN SAVED, WITH PENCIL ICON TO EDIT/CHANGE) -->
-          <div id="saved-withdraw-method-card" class="hidden bg-[#141516] border border-emerald-500/30 rounded-2xl p-3 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Saved Withdrawal Method</span>
-              <button type="button" onclick="enableWithdrawMethodEdit()" title="Change Method" class="w-7 h-7 rounded-lg bg-[#252628] hover:bg-[#323336] border border-white/10 flex items-center justify-center text-amber-300">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <div id="saved-method-type-label" class="text-xs font-extrabold text-white">UPI Withdrawal</div>
-            <div id="saved-method-details-label" class="text-[11px] font-mono text-zinc-300 break-all"></div>
-          </div>
-
-          <!-- METHOD SELECTOR & DETAILS FORM (SHOWN WHEN NO SAVED METHOD OR PENCIL CLICKED) -->
-          <div id="withdraw-method-editor" class="bg-[#141516] border border-white/10 rounded-2xl p-3 space-y-2.5">
-            <div class="text-[11px] font-bold text-zinc-300">Choose Withdrawal Method:</div>
-            <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
-              <button type="button" id="w-method-btn-upi" onclick="selectWithdrawMethodType('upi')" class="py-2 rounded-xl bg-amber-500 text-black">
-                1. UPI Withdrawal
-              </button>
-              <button type="button" id="w-method-btn-bank" onclick="selectWithdrawMethodType('bank')" class="py-2 rounded-xl bg-[#252628] text-zinc-300 border border-white/10">
-                2. Bank Withdrawal
-              </button>
-            </div>
-
-            <!-- UPI Fields -->
-            <div id="w-upi-fields" class="space-y-1.5">
-              <label class="text-[11px] text-zinc-400 block">Your UPI ID</label>
-              <input id="with-upi-input" type="text" placeholder="e.g. yourname@ybl" class="w-full h-9 px-3 rounded-xl bg-[#0e0e10] border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400" />
-            </div>
-
-            <!-- Bank Fields -->
-            <div id="w-bank-fields" class="hidden space-y-2">
-              <div>
-                <label class="text-[11px] text-zinc-400 block mb-0.5">Account Holder Name</label>
-                <input id="with-bank-holder" type="text" placeholder="Full name as per bank" class="w-full h-9 px-3 rounded-xl bg-[#0e0e10] border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400" />
-              </div>
-              <div>
-                <label class="text-[11px] text-zinc-400 block mb-0.5">Bank Account Number</label>
-                <input id="with-bank-acc" type="text" inputmode="numeric" placeholder="Enter account number" class="w-full h-9 px-3 rounded-xl bg-[#0e0e10] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-amber-400" />
-              </div>
-              <div>
-                <label class="text-[11px] text-zinc-400 block mb-0.5">IFSC Code</label>
-                <input id="with-bank-ifsc" type="text" placeholder="e.g. SBIN0001234" class="w-full h-9 px-3 rounded-xl bg-[#0e0e10] border border-white/10 text-white text-xs font-mono uppercase focus:outline-none focus:border-amber-400" />
-              </div>
-            </div>
-
-            <button type="button" onclick="saveWithdrawMethodDetails()" class="w-full h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-extrabold text-xs text-white">
-              Save Withdrawal Method
-            </button>
-          </div>
-
-          <div>
-            <label class="text-[11px] text-zinc-400 block mb-1">Withdrawal Amount (Min ₹100)</label>
-            <input id="with-amt-input" type="number" min="100" placeholder="Enter amount (min ₹100)" class="w-full h-10 px-3 rounded-xl bg-[#141516] border border-white/10 text-white text-sm font-bold focus:outline-none focus:border-amber-400" />
-          </div>
-
-          <!-- Dynamic Wagering Requirement Status Line -->
-          <div id="wager-status-box" class="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-center">
-            <p id="wager-requirement-text" class="text-xs font-extrabold text-amber-300">
-              you need to play ₹0
-            </p>
-          </div>
-
-          <button id="submit-withdraw-btn" onclick="submitWithdrawRequest()" class="w-full h-10 rounded-full btn-spribe-orange font-extrabold text-sm text-white">
-            Withdraw Now
-          </button>
-        </div>
-
-      </div>
-    </div>
-
   </div>
 
+  <!-- Auth & One-Time Splash Controller for Apex Aviator Club -->
+  <script>
+
+    window.showApexLoading = (ms = 0) => {
+      const el = document.getElementById('apex-global-loading');
+      if (el) el.classList.remove('hidden');
+      if (ms > 0) setTimeout(() => el?.classList.add('hidden'), ms);
+    };
+
+    const SPLASH_SEEN_KEY = 'apex_splash_shown_this_open';
+
+    window.switchAuthMode = (mode) => {
+      const regView = document.getElementById('register-view');
+      const logView = document.getElementById('login-view');
+      const regHead = document.getElementById('auth-heading-register');
+      const logHead = document.getElementById('auth-heading-login');
+
+      if (mode === 'login') {
+        regView?.classList.add('hidden');
+        logView?.classList.remove('hidden');
+        regHead?.classList.add('hidden');
+        logHead?.classList.remove('hidden');
+      } else {
+        logView?.classList.add('hidden');
+        regView?.classList.remove('hidden');
+        logHead?.classList.add('hidden');
+        regHead?.classList.remove('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.toggleAuthScreenMode = () => {
+      const isLoginVisible = !document.getElementById('login-view')?.classList.contains('hidden');
+      switchAuthMode(isLoginVisible ? 'register' : 'login');
+    };
+
+    window.switchLoginIdentifierTab = (tab) => {
+      const pBtn = document.getElementById('login-tab-phone');
+      const eBtn = document.getElementById('login-tab-email');
+      const pGrp = document.getElementById('login-phone-group');
+      const eGrp = document.getElementById('login-email-group');
+      if (tab === 'email') {
+        eBtn.className = 'py-3 flex flex-col items-center gap-1 border-b-2 border-[#ff6f67] text-[#ff5a52] text-xs font-extrabold';
+        pBtn.className = 'py-3 flex flex-col items-center gap-1 border-b-2 border-transparent text-gray-400 text-xs font-bold';
+        eGrp?.classList.remove('hidden');
+        pGrp?.classList.add('hidden');
+      } else {
+        pBtn.className = 'py-3 flex flex-col items-center gap-1 border-b-2 border-[#ff6f67] text-[#ff5a52] text-xs font-extrabold';
+        eBtn.className = 'py-3 flex flex-col items-center gap-1 border-b-2 border-transparent text-gray-400 text-xs font-bold';
+        pGrp?.classList.remove('hidden');
+        eGrp?.classList.add('hidden');
+      }
+    };
+
+    window.togglePassVisibility = (inputId, btnEl) => {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function routeAfterSplashCheck() {
+      sessionStorage.setItem(SPLASH_SEEN_KEY, '1');
+      const splashEl = document.getElementById('app-splash-screen');
+      splashEl?.classList.add('hidden');
+
+      let savedUser = null;
+      try {
+        savedUser = JSON.parse(localStorage.getItem('aviator_current_user') || 'null');
+      } catch {
+        savedUser = null;
+      }
+
+      if (savedUser && savedUser.mobile) {
+        if (typeof hasPressedSplashPlay !== 'undefined') hasPressedSplashPlay = true;
+        if (typeof currentUser !== 'undefined') currentUser = savedUser;
+        openClubHomeDashboard(savedUser);
+      } else {
+        document.getElementById('auth-screen')?.classList.remove('hidden');
+        switchAuthMode('register');
+      }
+    }
+
+    window.handleRegisterSubmit = (e) => {
+      e.preventDefault();
+      const mobile = (document.getElementById('reg-mobile')?.value || '').trim();
+      const pass = (document.getElementById('reg-pass')?.value || '').trim();
+      const cPass = (document.getElementById('reg-confirm-pass')?.value || '').trim();
+      const invite = (document.getElementById('reg-invite')?.value || '').trim();
+
+      if (!/^[0-9]{10}$/.test(mobile)) {
+        alert('Please enter a valid 10-digit phone number');
+        return;
+      }
+      if (pass.length < 4) {
+        alert('Password must be at least 4 characters');
+        return;
+      }
+      if (pass !== cPass) {
+        alert('Confirm password does not match!');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('aviator_registered_users') || '{}');
+      if (users[mobile]) {
+        alert('This phone number is already registered! Please Log in.');
+        switchAuthMode('login');
+        const lMob = document.getElementById('login-mobile');
+        if (lMob) lMob.value = mobile;
+        return;
+      }
+
+      const profile = {
+        uid: 'USR' + mobile.slice(-6),
+        name: 'Member_' + mobile.slice(-4),
+        mobile,
+        password: pass,
+        inviteCode: invite || 'APEX7066',
+        balance: 0.00,
+        remainingWager: 0.00,
+        createdAt: Date.now()
+      };
+
+      users[mobile] = profile;
+      localStorage.setItem('aviator_registered_users', JSON.stringify(users));
+      localStorage.setItem('aviator_current_user', JSON.stringify(profile));
+      if (typeof isFirebaseConnected !== 'undefined' && isFirebaseConnected && typeof db !== 'undefined' && db) {
+        db.ref('aviator_users/' + mobile).set(profile);
+      }
+
+      if (typeof hasPressedSplashPlay !== 'undefined') hasPressedSplashPlay = true;
+      if (typeof currentUser !== 'undefined') currentUser = profile;
+      openClubHomeDashboard(profile);
+    };
+
+    window.handleLoginSubmit = (e) => {
+      e.preventDefault();
+      const mobile = (document.getElementById('login-mobile')?.value || '').trim();
+      const pass = (document.getElementById('login-pass')?.value || '').trim();
+
+      if (!/^[0-9]{10}$/.test(mobile)) {
+        alert('Please enter a valid 10-digit phone number');
+        return;
+      }
+
+      const finishLogin = (userObj) => {
+        localStorage.setItem('aviator_current_user', JSON.stringify(userObj));
+        if (typeof hasPressedSplashPlay !== 'undefined') hasPressedSplashPlay = true;
+        if (typeof currentUser !== 'undefined') currentUser = userObj;
+        openClubHomeDashboard(userObj);
+      };
+
+      if (typeof isFirebaseConnected !== 'undefined' && isFirebaseConnected && typeof db !== 'undefined' && db) {
+        db.ref('aviator_users/' + mobile).once('value').then(snap => {
+          if (snap.exists()) {
+            const u = snap.val();
+            if (u.password === pass) {
+              finishLogin(u);
+            } else {
+              alert('Incorrect password!');
+            }
+          } else {
+            const localUsers = JSON.parse(localStorage.getItem('aviator_registered_users') || '{}');
+            const lu = localUsers[mobile];
+            if (lu && lu.password === pass) {
+              finishLogin(lu);
+            } else {
+              alert('Account not found! Please register first.');
+              switchAuthMode('register');
+            }
+          }
+        }).catch(() => {
+          const localUsers = JSON.parse(localStorage.getItem('aviator_registered_users') || '{}');
+          const lu = localUsers[mobile];
+          if (lu && lu.password === pass) finishLogin(lu);
+          else alert('Could not verify login.');
+        });
+      } else {
+        const localUsers = JSON.parse(localStorage.getItem('aviator_registered_users') || '{}');
+        const lu = localUsers[mobile];
+        if (!lu) {
+          alert('Account not found! Please register first.');
+          switchAuthMode('register');
+          return;
+        }
+        if (lu.password !== pass) {
+          alert('Incorrect password!');
+          return;
+        }
+        finishLogin(lu);
+      }
+    };
+
+
+    function getDefaultAviatorCardSvgUri() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440">
+        <defs>
+          <radialGradient id="bg" cx="50%" cy="55%" r="65%">
+            <stop offset="0%" stop-color="#3a0a14"/>
+            <stop offset="55%" stop-color="#14151b"/>
+            <stop offset="100%" stop-color="#09090c"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="440" fill="url(#bg)"/>
+        <path d="M90 360 Q320 330 560 130" stroke="#e51937" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M90 360 Q320 330 560 130 L560 360 Z" fill="rgba(229,25,55,0.18)"/>
+        <g transform="translate(565,125) rotate(-24)">
+          <path d="M-70 -6 L-90 -36 L-62 -36 L-42 -10 Z" fill="#e51937"/>
+          <path d="M-74 -6 Q-20 -26 52 -12 Q74 0 52 14 Q-20 24 -74 8 Z" fill="#ff2442"/>
+          <path d="M-12 -10 L10 10 M10 -10 L-12 10" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+          <line x1="68" y1="-38" x2="68" y2="38" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <text x="48" y="84" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="44">APEX AVIATOR CLUB</text>
+        <text x="50" y="120" fill="#fda4af" font-family="Arial, sans-serif" font-weight="700" font-size="20">OFFICIAL FLIGHT ARENA</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    window.handleAviatorCardImgError = (imgEl) => {
+      if (!imgEl) return;
+      const step = imgEl.dataset.fallbackStep || '0';
+      if (step === '0') {
+        imgEl.dataset.fallbackStep = '1';
+        imgEl.src = 'aviator-banner.png';
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = getDefaultAviatorCardSvgUri();
+      }
+    };
+
+    function applyLocalAviatorCardPhoto() {
+      const imgEl = document.getElementById('aviator-card-photo');
+      if (imgEl) {
+        imgEl.dataset.fallbackStep = '0';
+        imgEl.src = 'aviator-banner.jpg';
+      }
+    }
+
+
+    window.switchClubBottomTab = (tabName) => {
+      const views = ['home', 'refer', 'gift', 'profit', 'profile'];
+      views.forEach(v => {
+        const el = document.getElementById('club-tab-' + v);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+
+        const navBtn = document.getElementById('nav-btn-' + v);
+        if (navBtn && v !== 'home') {
+          navBtn.className = v === tabName
+            ? 'flex flex-col items-center justify-center gap-1 text-rose-400 font-extrabold transition'
+            : 'flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition';
+        }
+      });
+
+      const homeLbl = document.getElementById('nav-home-label');
+      if (homeLbl) {
+        homeLbl.className = tabName === 'home' ? 'text-rose-400 font-extrabold mt-0.5' : 'text-zinc-400 font-bold mt-0.5';
+      }
+
+      refreshClubDashboardStats();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function refreshClubDashboardStats() {
+      let u = null;
+      try {
+        u = JSON.parse(localStorage.getItem('aviator_current_user') || 'null');
+      } catch {
+        u = null;
+      }
+      if (!u) return;
+
+      const bal = parseFloat(u.balance || 0);
+      const wager = parseFloat(u.remainingWager || 0);
+      const uid = u.uid || ('USR' + String(u.mobile || '000000').slice(-6));
+      const invCode = u.inviteCode || 'APEX7066';
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt('dash-player-label', `${u.name || 'Member'} • ${u.mobile || ''}`);
+      setTxt('dash-wallet-balance', bal.toFixed(2));
+      setTxt('profile-member-name', (u.name || 'MEMBER').toUpperCase());
+      setTxt('profile-member-uid', uid);
+      setTxt('profile-member-mobile', u.mobile || '-');
+      setTxt('profile-total-balance', `₹${bal.toFixed(2)}`);
+      setTxt('profit-total-balance', `₹${bal.toFixed(2)}`);
+      setTxt('profit-wager-left', `₹${Math.max(0, wager).toFixed(2)}`);
+      setTxt('refer-invite-code-label', invCode);
+
+      // Compute total approved deposits, withdrawals, and Aviator win profit
+      const txns = JSON.parse(localStorage.getItem('aviator_txns') || '[]');
+      let totalDep = 0;
+      let totalWth = 0;
+      txns.forEach(t => {
+        if (!t || String(t.mobile) !== String(u.mobile)) return;
+        if (t.type === 'deposit' && t.status === 'Approved') totalDep += parseFloat(t.amount || 0);
+        if (t.type === 'withdraw' && t.status === 'Approved') totalWth += parseFloat(t.amount || 0);
+      });
+
+      const bets = JSON.parse(localStorage.getItem('aviator_bets_' + u.mobile) || '[]');
+      let netWin = 0;
+      bets.forEach(b => {
+        if (b && b.status === 'Win') {
+          netWin += Math.max(0, parseFloat(b.winAmount || 0) - parseFloat(b.amount || 0));
+        }
+      });
+
+      setTxt('profit-total-deposited', `₹${totalDep.toFixed(2)}`);
+      setTxt('profit-total-withdrawn', `₹${totalWth.toFixed(2)}`);
+      setTxt('profit-net-win', `₹${netWin.toFixed(2)}`);
+
+      const combinedRows = [];
+      txns.forEach(t => {
+        if (!t) return;
+        if (u.mobile && t.mobile && String(t.mobile) !== String(u.mobile)) return;
+        const isDep = t.type === 'deposit';
+        combinedRows.push({
+          title: isDep ? 'Deposit Request' : 'Withdrawal Request',
+          sub: t.reference ? String(t.reference) : (t.id || ''),
+          amt: Number(t.amount || 0),
+          sign: isDep ? '+' : '-',
+          colorCls: isDep ? 'text-emerald-400' : 'text-amber-400',
+          status: t.status || 'Pending',
+          remark: t.remark || '',
+          ts: Number(t.timestamp || 0)
+        });
+      });
+
+      bets.forEach(b => {
+        if (!b) return;
+        const isWin = b.status === 'Win';
+        const showAmt = isWin ? Number(b.winAmount || 0) : Number(b.amount || 0);
+        combinedRows.push({
+          title: isWin ? `Aviator Win (${Number(b.mult || 1).toFixed(2)}x)` : `Aviator Bet (${Number(b.mult || 1).toFixed(2)}x)`,
+          sub: b.sessionId || b.id || 'Round',
+          amt: showAmt,
+          sign: isWin ? '+' : '-',
+          colorCls: isWin ? 'text-emerald-400' : 'text-rose-400',
+          status: b.status || 'Settled',
+          remark: '',
+          ts: Number(b.timestamp || 0)
+        });
+      });
+
+      combinedRows.sort((a, b) => b.ts - a.ts);
+      setTxt('all-txns-count-badge', String(combinedRows.length));
+      const allListEl = document.getElementById('profile-all-transactions-list');
+      if (allListEl) {
+        if (combinedRows.length === 0) {
+          allListEl.innerHTML = `<div class="py-5 text-center text-xs text-zinc-500">No transactions yet</div>`;
+        } else {
+          allListEl.innerHTML = combinedRows.map(r => {
+            const dt = r.ts ? new Date(r.ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+            const stCls = r.status === 'Approved' || r.status === 'Win'
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35'
+              : r.status === 'Rejected' || r.status === 'Loss'
+              ? 'bg-rose-500/20 text-rose-300 border-rose-500/35'
+              : 'bg-amber-500/20 text-amber-300 border-amber-500/35';
+            return `
+              <div class="bg-[#101116] border border-white/10 rounded-2xl p-3 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-extrabold text-white">${r.title}</div>
+                  <div class="font-black ${r.colorCls}">${r.sign}₹${r.amt.toFixed(2)}</div>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-[10px] font-mono text-zinc-400 truncate max-w-[180px]">${r.sub}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border ${stCls}">${r.status}</span>
+                </div>
+                <div class="text-[10px] text-zinc-500 mt-0.5">${dt}</div>
+                ${r.remark ? `<div class="mt-1.5 text-[10px] text-cyan-300">Remark: ${r.remark}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    window.copyReferralInviteCode = () => {
+      const code = document.getElementById('refer-invite-code-label')?.textContent || 'APEX7066';
+      navigator.clipboard?.writeText(code);
+      alert('Invitation Code Copied: ' + code);
+    };
+
+    function getCurrentReferralShareLink() {
+      const code = document.getElementById('refer-invite-code-label')?.textContent || 'APEX7066';
+      return `${window.location.origin}${window.location.pathname}?invite=${encodeURIComponent(code)}`;
+    }
+
+    window.closeShareAppsModal = () => {
+      document.getElementById('apex-share-apps-modal')?.classList.add('hidden');
+    };
+
+    window.copyShareLinkDirect = () => {
+      const link = getCurrentReferralShareLink();
+      navigator.clipboard?.writeText(link);
+      closeShareAppsModal();
+      alert('Invitation Link Copied:\n' + link);
+    };
+
+    window.copyReferralInviteLink = () => {
+      const link = getCurrentReferralShareLink();
+      const shareText = `Join Apex Aviator Club using my invite link: ${link}`;
+
+      if (navigator.share) {
+        navigator.share({
+          title: 'Apex Aviator Club',
+          text: 'Join Apex Aviator Club using my invite link:',
+          url: link
+        }).catch(() => {});
+      }
+
+      const waEl = document.getElementById('share-app-whatsapp');
+      const tgEl = document.getElementById('share-app-telegram');
+      const prevEl = document.getElementById('share-modal-link-preview');
+      if (waEl) waEl.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+      if (tgEl) tgEl.href = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Join Apex Aviator Club:')}`;
+      if (prevEl) prevEl.textContent = link;
+
+      document.getElementById('apex-share-apps-modal')?.classList.remove('hidden');
+    };
+
+    window.copyMemberUid = () => {
+      const uid = document.getElementById('profile-member-uid')?.textContent || '';
+      if (uid) {
+        navigator.clipboard?.writeText(uid);
+        alert('UID Copied: ' + uid);
+      }
+    };
+
+    window.redeemClubGiftCode = () => {
+      const code = (document.getElementById('gift-code-input')?.value || '').trim().toUpperCase();
+      if (!code) {
+        alert('Please enter a gift code');
+        return;
+      }
+      alert('Invalid or expired gift code. Check official Telegram channel for active codes!');
+    };
+
+    window.openClubHomeDashboard = (userObj) => {
+      if (typeof stopAllGameAudio === 'function') {
+        stopAllGameAudio();
+      }
+      document.getElementById('app-splash-screen')?.classList.add('hidden');
+      document.getElementById('auth-screen')?.classList.add('hidden');
+      document.getElementById('main-game-shell')?.classList.add('hidden');
+      document.getElementById('club-home-dashboard')?.classList.remove('hidden');
+
+      const u = userObj || JSON.parse(localStorage.getItem('aviator_current_user') || 'null');
+      if (u) {
+        const lbl = document.getElementById('dash-player-label');
+        const bal = document.getElementById('dash-wallet-balance');
+        if (lbl) lbl.textContent = `${u.name || 'Member'} • ${u.mobile || ''}`;
+        if (bal) bal.textContent = parseFloat(u.balance || 0).toFixed(2);
+      }
+      applyLocalAviatorCardPhoto();
+      switchClubBottomTab('home');
+      refreshClubDashboardStats();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.launchAviatorFromDashboard = () => {
+      const u = JSON.parse(localStorage.getItem('aviator_current_user') || 'null');
+      if (!u || !u.mobile) {
+        document.getElementById('club-home-dashboard')?.classList.add('hidden');
+        document.getElementById('auth-screen')?.classList.remove('hidden');
+        switchAuthMode('register');
+        return;
+      }
+      document.getElementById('club-home-dashboard')?.classList.add('hidden');
+      if (typeof hasPressedSplashPlay !== 'undefined') hasPressedSplashPlay = true;
+      if (typeof currentUser !== 'undefined') currentUser = u;
+      if (typeof enterMainGame === 'function') {
+        enterMainGame(u);
+      }
+    };
+
+    window.backToClubDashboard = () => {
+      if (typeof stopAllGameAudio === 'function') {
+        stopAllGameAudio();
+      }
+      const u = JSON.parse(localStorage.getItem('aviator_current_user') || 'null');
+      openClubHomeDashboard(u);
+    };
+
+    // Run splash ONLY once per browser open
+    function initClubEntryFlow() {
+      const alreadyShownThisOpen = sessionStorage.getItem(SPLASH_SEEN_KEY) === '1';
+      if (alreadyShownThisOpen) {
+        routeAfterSplashCheck();
+      } else {
+        document.getElementById('app-splash-screen')?.classList.remove('hidden');
+        setTimeout(routeAfterSplashCheck, 1350);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initClubEntryFlow);
+    } else {
+      initClubEntryFlow();
+    }
+  </script>
+
   <script src="aviator.js"></script>
+  <a
+    id="apex-floating-support"
+    href="https://t.me/InvestProSupport_Bot"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Support"
+    title="Support"
+    class="apex-edge-support rest-out"
+  >
+    <i data-lucide="message-circle-question" class="w-5 h-5 shrink-0"></i>
+    <span class="text-[11px] font-black tracking-wide uppercase">Support</span>
+  </a>
+  <script>
+    (function setupEdgeSupportMotion() {
+      const btn = document.getElementById('apex-floating-support');
+      if (!btn) return;
+      let stopTimer = null;
+
+      function syncSupportVisibilityForGameScreen() {
+        const gameShell = document.getElementById('main-game-shell');
+        const isGameVisible = !!(gameShell && !gameShell.classList.contains('hidden'));
+        btn.style.display = isGameVisible ? 'none' : 'inline-flex';
+      }
+
+      function onScreenMove() {
+        syncSupportVisibilityForGameScreen();
+        if (btn.style.display === 'none') return;
+        btn.classList.remove('rest-out');
+        btn.classList.add('moving-in');
+        clearTimeout(stopTimer);
+        stopTimer = setTimeout(() => {
+          btn.classList.remove('moving-in');
+          btn.classList.add('rest-out');
+        }, 420);
+      }
+
+      ['scroll', 'touchmove', 'wheel', 'click'].forEach(evt => {
+        window.addEventListener(evt, onScreenMove, { passive: true });
+      });
+
+      const obs = new MutationObserver(syncSupportVisibilityForGameScreen);
+      const gameShell = document.getElementById('main-game-shell');
+      if (gameShell) {
+        obs.observe(gameShell, { attributes: true, attributeFilter: ['class'] });
+      }
+      syncSupportVisibilityForGameScreen();
+    })();
+  </script>
+
+  <script>
+    (function initStyledApexAlerts() {
+      let pendingCallback = null;
+
+      function inferAlertTone(msg) {
+        const s = String(msg || '').toLowerCase();
+        if (s.includes('invalid') || s.includes('incorrect') || s.includes('insufficient') || s.includes('cannot') || s.includes('expired') || s.includes('blocked') || s.includes('error') || s.includes('fail') || s.includes('not found')) {
+          return { tone: 'error', title: 'Alert', symbol: '!' };
+        }
+        if (s.includes('please enter') || s.includes('must be') || s.includes('select') || s.includes('add your') || s.includes('need to bet')) {
+          return { tone: 'warn', title: 'Attention', symbol: '!' };
+        }
+        return { tone: 'info', title: 'Apex Aviator Club', symbol: '✓' };
+      }
+
+      window.apexShowAlert = function(message, onClose) {
+        const backdrop = document.getElementById('apex-styled-alert-modal');
+        const msgEl = document.getElementById('apex-alert-msg');
+        const titleEl = document.getElementById('apex-alert-title');
+        const badgeEl = document.getElementById('apex-alert-badge');
+        pendingCallback = typeof onClose === 'function' ? onClose : null;
+
+        if (!backdrop || !msgEl) {
+          return;
+        }
+        const info = inferAlertTone(message);
+        msgEl.textContent = String(message || '');
+        if (titleEl) titleEl.textContent = info.title;
+        if (badgeEl) {
+          badgeEl.className = 'apex-alert-icon-badge ' + info.tone;
+          badgeEl.textContent = info.symbol;
+        }
+        backdrop.classList.add('open');
+      };
+
+      window.closeApexStyledAlert = function() {
+        const backdrop = document.getElementById('apex-styled-alert-modal');
+        if (backdrop) backdrop.classList.remove('open');
+        const cb = pendingCallback;
+        pendingCallback = null;
+        if (cb) cb();
+      };
+
+      window.alert = function(msg) {
+        window.apexShowAlert(msg);
+      };
+    })();
+  </script>
+
 </body>
 </html>

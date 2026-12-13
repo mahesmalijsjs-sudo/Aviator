@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Withdrawal - Aviator</title>
+  <title>Withdraw - Apex Aviator Club</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -13,312 +13,765 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #0b0b0d;
+      background-color: #09090b;
       margin: 0;
       padding: 0;
       user-select: none;
     }
-    .btn-orange {
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-      border: 1px solid #fde047;
+    .apex-card-gradient {
+      background: linear-gradient(135deg, #2b1118 0%, #191620 55%, #121318 100%);
     }
-    .btn-green {
-      background: linear-gradient(180deg, #28a745 0%, #1f8737 100%);
-      border: 1px solid #4ade80;
+    .apex-primary-btn {
+      background: linear-gradient(90deg, #e51937 0%, #be123c 100%);
+      box-shadow: 0 6px 18px rgba(229, 25, 55, 0.32);
+    }
+    .apex-primary-btn:active {
+      transform: scale(0.985);
+    }
+  
+    .apex-edge-support {
+      position: fixed;
+      right: 12px;
+      bottom: 84px;
+      z-index: 35;
+      height: 46px;
+      padding: 0 12px 0 11px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #e51937 0%, #be123c 100%);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 26px rgba(229, 25, 55, 0.52);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      transform: translateX(0px) scale(1);
+      opacity: 1;
+      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .apex-edge-support.moving-in {
+      right: -34px;
+      transform: translateX(10px) scale(0.94);
+      opacity: 0.72;
+    }
+    .apex-edge-support.rest-out {
+      right: 12px;
+      transform: translateX(0px) scale(1);
+      opacity: 1;
+    }
+    .apex-styled-alert-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(4, 5, 8, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .apex-styled-alert-backdrop.open {
+      display: flex;
+    }
+    .apex-styled-alert-card {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      background: linear-gradient(165deg, #1d202b 0%, #14161e 55%, #0e1016 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.8), 0 0 28px rgba(229, 25, 55, 0.18);
+      text-align: center;
+      overflow: hidden;
+      animation: apexAlertPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apex-styled-alert-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, #e51937 0%, #fb7185 50%, #f59e0b 100%);
+    }
+    @keyframes apexAlertPop {
+      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .apex-alert-icon-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .apex-alert-icon-badge.info {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #34d399;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+    }
+    .apex-alert-icon-badge.warn {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);
+    }
+    .apex-alert-icon-badge.error {
+      background: linear-gradient(145deg, rgba(229, 25, 55, 0.26), rgba(159, 18, 57, 0.14));
+      border: 1px solid rgba(251, 113, 133, 0.48);
+      color: #fb7185;
+      box-shadow: 0 8px 20px rgba(229, 25, 55, 0.24);
+    }
+    .apex-alert-ok-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #e51937 0%, #be123c 100%);
+      box-shadow: 0 8px 20px rgba(229, 25, 55, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .apex-alert-ok-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#0b0b0d] text-white flex justify-center antialiased">
-  <div class="w-full max-w-[430px] min-h-screen bg-[#141516] flex flex-col justify-between p-4 space-y-4 shadow-2xl">
+  <div id="apex-w-loading" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-32 h-28 rounded-2xl bg-[#181920]/95 border border-white/15 shadow-2xl flex flex-col items-center justify-center gap-2.5">
+      <div class="w-9 h-9 rounded-full border-[3px] border-white/15 border-t-amber-400 animate-spin"></div>
+      <span class="text-xs font-bold text-zinc-200 tracking-wide">loading...</span>
+    </div>
+  </div>
 
-    <div class="space-y-4">
-      <!-- Top Bar -->
-      <header class="flex items-center justify-between bg-[#1b1c1d] border border-white/10 rounded-2xl px-3.5 py-2.5">
-        <a href="index.html" class="flex items-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-white">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span>Back to Game</span>
+  <div id="apex-styled-alert-modal" class="apex-styled-alert-backdrop" role="dialog" aria-modal="true">
+    <div class="apex-styled-alert-card">
+      <div id="apex-alert-badge" class="apex-alert-icon-badge info">!</div>
+      <div id="apex-alert-title" class="text-sm font-black text-white tracking-wide">Apex Club Notice</div>
+      <p id="apex-alert-msg" class="text-xs text-zinc-300 leading-relaxed mt-2 mb-4 whitespace-pre-line"></p>
+      <button type="button" onclick="closeApexStyledAlert()" class="apex-alert-ok-btn">OK</button>
+    </div>
+  </div>
+
+<body class="min-h-screen bg-[#09090b] text-white flex justify-center antialiased">
+  <div class="w-full max-w-[430px] min-h-screen bg-[#0c0d10] flex flex-col justify-between pb-8 shadow-2xl relative">
+
+    <!-- ==================== MAIN WITHDRAW VIEW ==================== -->
+    <div id="withdraw-main-view" class="space-y-4">
+      <!-- Top Header -->
+      <header class="bg-[#14151a] border-b border-white/10 px-4 h-12 flex items-center justify-between sticky top-0 z-20">
+        <a href="index.html" onclick="showApexLoading()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-200">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
         </a>
-        <div class="text-sm font-black text-amber-400">Withdraw Wallet</div>
-        <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 text-[11px] font-bold text-sky-300 bg-sky-500/15 border border-sky-500/30 px-2.5 py-1 rounded-full">
-          <i data-lucide="headphones" class="w-3 h-3"></i>
-          <span>Support</span>
-        </a>
+        <h1 class="text-base font-black tracking-wide text-white">Withdraw</h1>
+        <button type="button" onclick="scrollToWithdrawHistory()" class="text-[11px] font-bold text-rose-400 hover:text-rose-300">
+          Withdrawal history
+        </button>
       </header>
 
-      <!-- WITHDRAW FORM CARD -->
-      <section class="bg-[#1b1c1d] border border-white/10 rounded-3xl p-4 space-y-3.5">
-        <div class="bg-[#111214] p-3 rounded-2xl border border-white/10 flex items-center justify-between text-xs">
-          <span class="text-zinc-400">Available Balance:</span>
-          <span id="w-page-avail-bal" class="text-base font-extrabold text-emerald-400">₹0.00</span>
-        </div>
-
-        <!-- SAVED METHOD CARD -->
-        <div id="w-saved-method-card" class="hidden bg-[#111214] border border-emerald-500/30 rounded-2xl p-3 space-y-1">
+      <div class="px-4 space-y-4">
+        <!-- Available Balance Card (Apex Crimson & Obsidian Theme) -->
+        <div class="apex-card-gradient border border-rose-500/35 rounded-3xl p-4 shadow-xl space-y-4 relative overflow-hidden">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Saved Withdrawal Method</span>
-            <button type="button" onclick="enableWithdrawMethodEdit()" title="Change Method" class="w-7 h-7 rounded-lg bg-[#252628] hover:bg-[#323336] border border-white/10 flex items-center justify-center text-amber-300">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <div class="flex items-center gap-2 text-xs font-bold text-rose-200/90">
+              <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+              </span>
+              <span>Available balance</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/10 text-[10px] font-extrabold text-zinc-300">
+              APEX PAY
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div id="w-available-bal-display" class="text-3xl font-black text-white tracking-tight">₹0.00</div>
+            <button type="button" onclick="syncUserWalletFromDB()" title="Refresh Balance" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-zinc-200">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-          <div id="w-saved-method-type" class="text-xs font-extrabold text-white">UPI Withdrawal</div>
-          <div id="w-saved-method-details" class="text-[11px] font-mono text-zinc-300 break-all"></div>
+
+          <div class="flex items-center justify-between pt-1 text-zinc-400 text-xs font-mono">
+            <span class="inline-flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span class="text-[10px] text-zinc-300 font-sans font-semibold">Instant Payout Gateway</span>
+            </span>
+            <span id="w-card-mask-label">**** ****</span>
+          </div>
         </div>
 
-        <!-- METHOD SELECTOR & EDITOR -->
-        <div id="w-method-editor" class="bg-[#111214] border border-white/10 rounded-2xl p-3 space-y-2.5">
-          <div class="text-[11px] font-bold text-zinc-300">Choose Withdrawal Method:</div>
-          <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
-            <button type="button" id="w-btn-upi" onclick="selectWithdrawMethodType('upi')" class="py-2 rounded-xl bg-amber-500 text-black">
-              1. UPI Withdrawal
-            </button>
-            <button type="button" id="w-btn-bank" onclick="selectWithdrawMethodType('bank')" class="py-2 rounded-xl bg-[#252628] text-zinc-300 border border-white/10">
-              2. Bank Withdrawal
-            </button>
+        <!-- Fast Payout Channel Banner -->
+        <div class="bg-[#15161c] border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center font-black text-sm shrink-0">
+            ₹
           </div>
-
-          <div id="w-upi-box" class="space-y-1.5">
-            <label class="text-[11px] text-zinc-400 block">Your UPI ID</label>
-            <input id="w-upi-input" type="text" placeholder="e.g. yourname@ybl" class="w-full h-9 px-3 rounded-xl bg-[#18181b] border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400" />
+          <div>
+            <div class="text-xs font-extrabold text-white">Apex Instant Transfer</div>
+            <div class="text-[11px] text-zinc-400">Supports Bank IMPS &amp; UPI for fast payout</div>
           </div>
+        </div>
 
-          <div id="w-bank-box" class="hidden space-y-2">
-            <div>
-              <label class="text-[11px] text-zinc-400 block mb-0.5">Account Holder Name</label>
-              <input id="w-bank-holder" type="text" placeholder="Full name as per bank" class="w-full h-9 px-3 rounded-xl bg-[#18181b] border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400" />
-            </div>
-            <div>
-              <label class="text-[11px] text-zinc-400 block mb-0.5">Bank Account Number</label>
-              <input id="w-bank-acc" type="text" inputmode="numeric" placeholder="Enter account number" class="w-full h-9 px-3 rounded-xl bg-[#18181b] border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-amber-400" />
-            </div>
-            <div>
-              <label class="text-[11px] text-zinc-400 block mb-0.5">IFSC Code</label>
-              <input id="w-bank-ifsc" type="text" placeholder="e.g. SBIN0001234" class="w-full h-9 px-3 rounded-xl bg-[#18181b] border border-white/10 text-white text-xs font-mono uppercase focus:outline-none focus:border-amber-400" />
-            </div>
-          </div>
+        <!-- Method Selector Tabs: BANK CARD & UPI ONLY (NO USDT) -->
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            id="tab-method-bank"
+            onclick="switchPayoutMethodTab('bank')"
+            class="h-20 rounded-2xl bg-gradient-to-br from-[#e51937] to-[#9f1239] border border-rose-400/50 flex flex-col items-center justify-center gap-1.5 text-white shadow-lg transition"
+          >
+            <i data-lucide="landmark" class="w-6 h-6"></i>
+            <span class="text-xs font-black tracking-wide">BANK CARD</span>
+          </button>
 
-          <button type="button" onclick="saveWithdrawMethodDetails()" class="w-full h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-extrabold text-xs text-white">
-            Save Withdrawal Method
+          <button
+            type="button"
+            id="tab-method-upi"
+            onclick="switchPayoutMethodTab('upi')"
+            class="h-20 rounded-2xl bg-[#15161c] hover:bg-[#1b1d25] border border-white/10 flex flex-col items-center justify-center gap-1.5 text-zinc-300 transition"
+          >
+            <i data-lucide="qr-code" class="w-6 h-6 text-amber-400"></i>
+            <span class="text-xs font-black tracking-wide">UPI</span>
           </button>
         </div>
 
-        <div>
-          <label class="text-[11px] text-zinc-400 block mb-1">Withdrawal Amount (Min ₹100)</label>
-          <input id="w-amt-input" type="number" min="100" placeholder="Enter amount (min ₹100)" class="w-full h-10 px-3 rounded-xl bg-[#111214] border border-white/15 text-white text-sm font-bold focus:outline-none focus:border-amber-400" />
+        <!-- Bound Account Display OR Add Account Box -->
+        <div id="bound-account-container">
+          <!-- Shown when account is NOT yet bound for selected tab -->
+          <div id="add-account-box" onclick="openBindAccountSheet()" class="bg-[#15161c] hover:bg-[#1b1c24] border border-dashed border-white/20 rounded-2xl p-5 flex flex-col items-center justify-center text-center gap-2 cursor-pointer transition">
+            <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300">
+              <i data-lucide="plus" class="w-5 h-5"></i>
+            </div>
+            <div id="add-account-cta-text" class="text-xs font-bold text-zinc-300">Add a bank account number</div>
+          </div>
+
+          <!-- Shown when account IS bound -->
+          <div id="saved-account-box" class="hidden bg-[#15161c] border border-emerald-500/35 rounded-2xl p-3.5 flex items-center justify-between">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span id="saved-acc-title" class="text-xs font-black text-white">Bank Account</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[9px] font-extrabold">VERIFIED</span>
+              </div>
+              <div id="saved-acc-subtitle" class="text-[11px] font-mono text-zinc-300"></div>
+              <div id="saved-acc-holder" class="text-[10px] text-zinc-400"></div>
+            </div>
+            <button type="button" onclick="openBindAccountSheet()" title="Edit Payout Method" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-amber-400">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <p id="missing-beneficiary-hint" class="text-center text-[11px] font-semibold text-rose-400 mt-2">
+            Need to add beneficiary information to be able to withdraw money
+          </p>
         </div>
 
-        <div id="w-wager-box" class="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-center">
-          <p id="w-wager-text" class="text-xs font-extrabold text-amber-300">you need to play ₹0</p>
+        <!-- Amount Input & Submit Card -->
+        <div class="bg-[#15161c] border border-white/10 rounded-3xl p-4 space-y-3.5">
+          <div class="flex items-center bg-[#0c0d10] border border-white/15 focus-within:border-rose-400 rounded-full px-3.5 h-11 transition">
+            <span class="text-base font-black text-amber-400 pr-2.5 border-r border-white/10">₹</span>
+            <input
+              id="withdraw-amount-input"
+              type="number"
+              min="110"
+              max="50000"
+              placeholder="Please enter the amount"
+              oninput="updateReceivedPreview()"
+              class="w-full bg-transparent pl-3 text-xs font-bold text-white placeholder:text-zinc-500 focus:outline-none"
+            />
+            <button type="button" onclick="fillAllWithdrawable()" class="px-3 py-1 rounded-full border border-rose-500/50 text-[11px] font-extrabold text-rose-400 hover:bg-rose-500/15 shrink-0">
+              All
+            </button>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-zinc-400">Withdrawable balance</span>
+              <span id="w-withdrawable-bal" class="font-extrabold text-zinc-200">₹0.00</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-zinc-400">Withdrawal amount received</span>
+              <span id="w-received-amount" class="font-black text-amber-400">₹0.00</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="submitClubWithdrawal()"
+            class="w-full h-11 rounded-full apex-primary-btn text-white font-black text-sm tracking-wide transition"
+          >
+            Withdraw
+          </button>
+
+          <!-- Rules & Limits Bullet List -->
+          <div class="bg-[#0c0d10] border border-white/5 rounded-2xl p-3.5 space-y-2 text-[11px] text-zinc-400 leading-relaxed">
+            <div class="flex items-start gap-2">
+              <span class="text-rose-400 mt-0.5">&#9670;</span>
+              <span>Need to bet <strong id="w-rule-wager" class="text-rose-400">₹0.00</strong> to be able to withdraw</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-rose-400 mt-0.5">&#9670;</span>
+              <span>Withdraw time <strong class="text-zinc-200">00:00–23:59</strong></span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-rose-400 mt-0.5">&#9670;</span>
+              <span>Today Remaining Withdrawal Times: <strong class="text-emerald-400">3</strong></span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-rose-400 mt-0.5">&#9670;</span>
+              <span>Withdrawal amount range <strong class="text-amber-300">₹110.00 – ₹50,000.00</strong></span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-rose-400 mt-0.5">&#9670;</span>
+              <span>Please check your registered bank/UPI information carefully before submitting a withdrawal request.</span>
+            </div>
+          </div>
         </div>
 
-        <button type="button" onclick="submitPageWithdrawRequest()" class="w-full h-11 rounded-2xl btn-orange font-extrabold text-sm text-white shadow-lg">
-          Withdraw Now
-        </button>
-      </section>
+        <!-- Withdrawal History & Admin Remarks -->
+        <div id="withdraw-history-section" class="bg-[#15161c] border border-white/10 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="file-clock" class="w-4 h-4 text-amber-400"></i>
+              <h2 class="text-xs font-black uppercase tracking-wider text-white">Withdrawal History &amp; Remarks</h2>
+            </div>
+            <span id="w-history-badge" class="text-[10px] font-bold text-zinc-400 bg-white/5 px-2.5 py-0.5 rounded-full">0</span>
+          </div>
 
-      <!-- WITHDRAWAL HISTORY & ADMIN REMARKS SECTION -->
-      <section class="bg-[#1b1c1d] border border-white/10 rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Withdrawal History &amp; Remarks</span>
-          <span id="withdraw-history-count" class="text-[10px] font-bold text-zinc-400">0</span>
+          <div id="w-history-list" class="space-y-2.5 max-h-64 overflow-y-auto">
+            <div class="py-6 text-center text-xs text-zinc-500">No withdrawal records yet</div>
+          </div>
         </div>
-        <div id="user-withdrawals-list" class="space-y-2 max-h-60 overflow-y-auto">
-          <div class="text-xs text-zinc-500 text-center py-3">No withdrawal records yet.</div>
-        </div>
-      </section>
+      </div>
     </div>
 
-    <footer class="pt-2">
-      <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="w-full bg-[#1b1c1d] hover:bg-[#232427] border border-sky-500/25 rounded-2xl px-3.5 py-2.5 flex items-center justify-between transition">
+    <!-- Bottom Support Link -->
+    <footer class="px-4 pt-4">
+      <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="w-full bg-[#15161c] hover:bg-[#1b1d24] border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between transition">
         <div class="flex items-center gap-2">
-          <i data-lucide="send" class="w-4 h-4 text-sky-400"></i>
-          <span class="text-xs font-bold text-zinc-200">Support: <span class="text-sky-400 font-mono">@InvestProSupport_Bot</span></span>
+          <i data-lucide="headphones" class="w-4 h-4 text-rose-400"></i>
+          <span class="text-xs font-bold text-zinc-200">Customer Service: <span class="text-rose-400 font-mono">@InvestProSupport_Bot</span></span>
         </div>
-        <span class="text-[11px] font-extrabold text-sky-300">Open &rarr;</span>
+        <span class="text-[11px] font-extrabold text-zinc-300">Open &rarr;</span>
       </a>
     </footer>
+
+    <!-- ==================== BIND BANK / UPI SHEET VIEW ==================== -->
+    <div id="bind-account-sheet" class="hidden fixed inset-0 z-50 bg-[#0c0d10] flex justify-center overflow-y-auto">
+      <div class="w-full max-w-[430px] min-h-screen bg-[#0c0d10] flex flex-col justify-between pb-8">
+        <div class="space-y-4">
+          <header class="bg-[#14151a] border-b border-white/10 px-4 h-12 flex items-center justify-between">
+            <button type="button" onclick="closeBindAccountSheet()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-zinc-200">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <h2 id="bind-sheet-title" class="text-sm font-black text-white">Add a bank account number</h2>
+            <div class="w-8"></div>
+          </header>
+
+          <div class="px-4 space-y-4">
+            <div class="bg-rose-500/10 border border-rose-500/25 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 text-[11px] text-rose-200">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400 shrink-0"></i>
+              <span>To ensure the safety of your funds, please bind your payout account</span>
+            </div>
+
+            <!-- BANK CARD FORM -->
+            <div id="bind-bank-form" class="space-y-3.5">
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="landmark" class="w-4 h-4 text-amber-400"></i>
+                  <span>Choose a bank</span>
+                </label>
+                <select id="bind-bank-name" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-bold text-white focus:outline-none focus:border-rose-400">
+                  <option value="">Please select a bank</option>
+                  <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+                  <option value="HDFC Bank">HDFC Bank</option>
+                  <option value="ICICI Bank">ICICI Bank</option>
+                  <option value="Axis Bank">Axis Bank</option>
+                  <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                  <option value="Bank of Baroda">Bank of Baroda</option>
+                  <option value="Punjab National Bank (PNB)">Punjab National Bank (PNB)</option>
+                  <option value="Union Bank of India">Union Bank of India</option>
+                  <option value="Canara Bank">Canara Bank</option>
+                  <option value="Bank of Maharashtra">Bank of Maharashtra</option>
+                  <option value="IndusInd Bank">IndusInd Bank</option>
+                  <option value="Yes Bank">Yes Bank</option>
+                  <option value="IDFC First Bank">IDFC First Bank</option>
+                  <option value="Airtel Payments Bank">Airtel Payments Bank</option>
+                  <option value="India Post Payments Bank">India Post Payments Bank</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="user" class="w-4 h-4 text-emerald-400"></i>
+                  <span>Full recipient's name</span>
+                </label>
+                <input id="bind-bank-holder" type="text" placeholder="Please enter the recipient's name" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-semibold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-400" />
+                <p class="text-[10px] text-emerald-400 mt-1">
+                  &#10003; This is your payout account. Ensure the name matches your bank passbook.
+                </p>
+              </div>
+
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="credit-card" class="w-4 h-4 text-rose-400"></i>
+                  <span>Bank account number</span>
+                </label>
+                <input id="bind-bank-account" type="text" inputmode="numeric" placeholder="Please enter your bank account number" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-mono font-bold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-400" />
+              </div>
+
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="smartphone" class="w-4 h-4 text-amber-400"></i>
+                  <span>Phone number</span>
+                </label>
+                <input id="bind-bank-phone" type="tel" maxlength="10" placeholder="Please enter your phone number" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-bold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-400" />
+              </div>
+
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="mail" class="w-4 h-4 text-sky-400"></i>
+                  <span>Mail</span>
+                </label>
+                <input id="bind-bank-email" type="email" placeholder="Please input your email" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-semibold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-400" />
+              </div>
+
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="key-round" class="w-4 h-4 text-emerald-400"></i>
+                  <span>IFSC code</span>
+                </label>
+                <input id="bind-bank-ifsc" type="text" placeholder="Please enter IFSC code" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-mono uppercase font-bold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-400" />
+              </div>
+            </div>
+
+            <!-- UPI FORM -->
+            <div id="bind-upi-form" class="hidden space-y-3.5">
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="user" class="w-4 h-4 text-emerald-400"></i>
+                  <span>Full recipient's name</span>
+                </label>
+                <input id="bind-upi-holder" type="text" placeholder="Please enter the recipient's name" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-semibold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-400" />
+              </div>
+
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="qr-code" class="w-4 h-4 text-amber-400"></i>
+                  <span>UPI ID</span>
+                </label>
+                <input id="bind-upi-id" type="text" placeholder="e.g. yourname@ybl / yourname@okicici" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-mono font-bold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-400" />
+              </div>
+
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-zinc-200 mb-1.5">
+                  <i data-lucide="smartphone" class="w-4 h-4 text-rose-400"></i>
+                  <span>Phone number</span>
+                </label>
+                <input id="bind-upi-phone" type="tel" maxlength="10" placeholder="Please enter your phone number" class="w-full h-11 px-3.5 rounded-xl bg-[#15161c] border border-white/15 text-xs font-bold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-400" />
+              </div>
+            </div>
+
+            <button type="button" onclick="saveBoundPayoutMethod()" class="w-full h-11 rounded-full apex-primary-btn text-white font-black text-sm tracking-wide mt-2">
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    let curUser = null;
-    let curBalance = 0;
-    let curWager = 0;
-    let selMethodType = 'upi';
+    window.showApexLoading = (ms = 0) => { const el = document.getElementById('apex-w-loading'); if (el) el.classList.remove('hidden'); if (ms > 0) setTimeout(() => el?.classList.add('hidden'), ms); };
+    const MIN_WITHDRAW = 110;
+    const MAX_WITHDRAW = 50000;
 
-    function loadUserSafe() {
+    let currentMember = null;
+    let walletBalance = 0;
+    let remainingPlayWager = 0;
+    let activePayoutTab = 'bank'; // 'bank' | 'upi'
+
+    function loadMemberData() {
       try {
-        curUser = JSON.parse(localStorage.getItem('aviator_current_user') || 'null');
+        currentMember = JSON.parse(localStorage.getItem('aviator_current_user') || 'null');
       } catch {
-        curUser = null;
+        currentMember = null;
       }
-      curBalance = curUser ? parseFloat(curUser.balance || 0) : 0;
-      curWager = curUser ? parseFloat(curUser.remainingWager || 0) : 0;
-      refreshBalanceWagerUI();
+      walletBalance = currentMember ? parseFloat(currentMember.balance || 0) : 0;
+      remainingPlayWager = currentMember ? parseFloat(currentMember.remainingWager || 0) : 0;
+      updateWalletBalancesUI();
     }
 
-    function refreshBalanceWagerUI() {
-      const balEl = document.getElementById('w-page-avail-bal');
-      const wagEl = document.getElementById('w-wager-text');
-      const boxEl = document.getElementById('w-wager-box');
-      if (balEl) balEl.textContent = `₹${curBalance.toFixed(2)}`;
-      const rem = Math.max(0, Math.ceil(curWager));
-      if (wagEl && boxEl) {
-        if (rem > 0) {
-          wagEl.textContent = `you need to play ₹${rem}`;
-          boxEl.className = 'bg-amber-500/15 border border-amber-500/40 rounded-xl px-3 py-2 text-center';
-          wagEl.className = 'text-xs font-extrabold text-amber-300';
-        } else {
-          wagEl.textContent = 'you need to play ₹0';
-          boxEl.className = 'bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 text-center';
-          wagEl.className = 'text-xs font-extrabold text-emerald-400';
-        }
+    function updateWalletBalancesUI() {
+      const balStr = `₹${walletBalance.toFixed(2)}`;
+      const remWager = Math.max(0, remainingPlayWager);
+      const withdrawable = remWager > 0 ? 0 : walletBalance;
+
+      const el1 = document.getElementById('w-available-bal-display');
+      const el2 = document.getElementById('w-withdrawable-bal');
+      const el3 = document.getElementById('w-rule-wager');
+      if (el1) el1.textContent = balStr;
+      if (el2) el2.textContent = `₹${withdrawable.toFixed(2)}`;
+      if (el3) el3.textContent = `₹${remWager.toFixed(2)}`;
+      updateReceivedPreview();
+    }
+
+    window.updateReceivedPreview = () => {
+      const amt = parseFloat(document.getElementById('withdraw-amount-input')?.value) || 0;
+      const recEl = document.getElementById('w-received-amount');
+      if (recEl) recEl.textContent = `₹${Math.max(0, amt).toFixed(2)}`;
+    };
+
+    window.fillAllWithdrawable = () => {
+      const remWager = Math.max(0, remainingPlayWager);
+      const val = remWager > 0 ? 0 : Math.floor(walletBalance);
+      const inp = document.getElementById('withdraw-amount-input');
+      if (inp) {
+        inp.value = val > 0 ? val : '';
+        updateReceivedPreview();
       }
+    };
+
+    function getBoundMethodsStorageKey() {
+      const uid = (currentMember && currentMember.mobile) ? currentMember.mobile : 'guest';
+      return 'apex_bound_payout_methods_' + uid;
     }
 
-    function getMethodKey() {
-      const uid = (curUser && curUser.mobile) ? curUser.mobile : 'guest';
-      return 'aviator_saved_withdraw_method_' + uid;
-    }
-
-    function getSavedMethod() {
+    function getBoundMethods() {
       try {
-        return JSON.parse(localStorage.getItem(getMethodKey()) || 'null');
+        return JSON.parse(localStorage.getItem(getBoundMethodsStorageKey()) || '{}');
       } catch {
-        return null;
+        return {};
       }
     }
 
-    function renderMethodCard() {
-      const saved = getSavedMethod();
-      const card = document.getElementById('w-saved-method-card');
-      const editor = document.getElementById('w-method-editor');
-      const tLbl = document.getElementById('w-saved-method-type');
-      const dLbl = document.getElementById('w-saved-method-details');
-      if (!card || !editor) return;
+    function setBoundMethods(obj) {
+      localStorage.setItem(getBoundMethodsStorageKey(), JSON.stringify(obj));
+      if (typeof isFirebaseConnected !== 'undefined' && isFirebaseConnected && db && currentMember && currentMember.mobile) {
+        db.ref('aviator_users/' + currentMember.mobile + '/boundPayoutMethods').set(obj);
+      }
+    }
 
-      if (saved && saved.type) {
-        card.classList.remove('hidden');
-        editor.classList.add('hidden');
-        if (saved.type === 'bank') {
-          tLbl.textContent = '2. Bank Withdrawal';
-          dLbl.textContent = `${saved.holder || ''} • A/C: ${saved.account || ''} • IFSC: ${saved.ifsc || ''}`;
+    window.switchPayoutMethodTab = (tab) => {
+      activePayoutTab = tab === 'upi' ? 'upi' : 'bank';
+      const bankBtn = document.getElementById('tab-method-bank');
+      const upiBtn = document.getElementById('tab-method-upi');
+
+      if (activePayoutTab === 'bank') {
+        bankBtn.className = 'h-20 rounded-2xl bg-gradient-to-br from-[#e51937] to-[#9f1239] border border-rose-400/50 flex flex-col items-center justify-center gap-1.5 text-white shadow-lg transition';
+        upiBtn.className = 'h-20 rounded-2xl bg-[#15161c] hover:bg-[#1b1d25] border border-white/10 flex flex-col items-center justify-center gap-1.5 text-zinc-300 transition';
+      } else {
+        upiBtn.className = 'h-20 rounded-2xl bg-gradient-to-br from-[#e51937] to-[#9f1239] border border-rose-400/50 flex flex-col items-center justify-center gap-1.5 text-white shadow-lg transition';
+        bankBtn.className = 'h-20 rounded-2xl bg-[#15161c] hover:bg-[#1b1d25] border border-white/10 flex flex-col items-center justify-center gap-1.5 text-zinc-300 transition';
+      }
+      renderBoundAccountCard();
+    };
+
+    function renderBoundAccountCard() {
+      const methods = getBoundMethods();
+      const addBox = document.getElementById('add-account-box');
+      const savedBox = document.getElementById('saved-account-box');
+      const hintEl = document.getElementById('missing-beneficiary-hint');
+      const ctaTxt = document.getElementById('add-account-cta-text');
+      const maskLbl = document.getElementById('w-card-mask-label');
+
+      const item = methods[activePayoutTab] || null;
+      if (item) {
+        addBox.classList.add('hidden');
+        savedBox.classList.remove('hidden');
+        hintEl.classList.add('hidden');
+        if (activePayoutTab === 'bank') {
+          document.getElementById('saved-acc-title').textContent = item.bankName || 'Bank Account';
+          const last4 = String(item.account || '').slice(-4);
+          document.getElementById('saved-acc-subtitle').textContent = `A/C: ••••${last4} • IFSC: ${item.ifsc || ''}`;
+          document.getElementById('saved-acc-holder').textContent = `${item.holder || ''} • ${item.phone || ''}`;
+          if (maskLbl) maskLbl.textContent = `**** ${last4 || '****'}`;
         } else {
-          tLbl.textContent = '1. UPI Withdrawal';
-          dLbl.textContent = `UPI ID: ${saved.upi || ''}`;
+          document.getElementById('saved-acc-title').textContent = 'UPI Payout ID';
+          document.getElementById('saved-acc-subtitle').textContent = item.upi || '';
+          document.getElementById('saved-acc-holder').textContent = `${item.holder || ''} • ${item.phone || ''}`;
+          if (maskLbl) maskLbl.textContent = item.upi || 'UPI';
         }
       } else {
-        card.classList.add('hidden');
-        editor.classList.remove('hidden');
-        selectWithdrawMethodType(selMethodType);
+        savedBox.classList.add('hidden');
+        addBox.classList.remove('hidden');
+        hintEl.classList.remove('hidden');
+        ctaTxt.textContent = activePayoutTab === 'bank' ? 'Add a bank account number' : 'Add your UPI ID';
+        if (maskLbl) maskLbl.textContent = '**** ****';
       }
       if (window.lucide) lucide.createIcons();
     }
 
-    window.selectWithdrawMethodType = (type) => {
-      selMethodType = type === 'bank' ? 'bank' : 'upi';
-      const uBtn = document.getElementById('w-btn-upi');
-      const bBtn = document.getElementById('w-btn-bank');
-      const uBox = document.getElementById('w-upi-box');
-      const bBox = document.getElementById('w-bank-box');
-      if (selMethodType === 'upi') {
-        uBtn.className = 'py-2 rounded-xl bg-amber-500 text-black';
-        bBtn.className = 'py-2 rounded-xl bg-[#252628] text-zinc-300 border border-white/10';
-        uBox.classList.remove('hidden');
-        bBox.classList.add('hidden');
+    window.openBindAccountSheet = () => {
+      const sheet = document.getElementById('bind-account-sheet');
+      const title = document.getElementById('bind-sheet-title');
+      const bForm = document.getElementById('bind-bank-form');
+      const uForm = document.getElementById('bind-upi-form');
+      const methods = getBoundMethods();
+
+      if (activePayoutTab === 'bank') {
+        title.textContent = 'Add a bank account number';
+        bForm.classList.remove('hidden');
+        uForm.classList.add('hidden');
+        const ex = methods.bank || {};
+        document.getElementById('bind-bank-name').value = ex.bankName || '';
+        document.getElementById('bind-bank-holder').value = ex.holder || '';
+        document.getElementById('bind-bank-account').value = ex.account || '';
+        document.getElementById('bind-bank-phone').value = ex.phone || (currentMember?.mobile || '');
+        document.getElementById('bind-bank-email').value = ex.email || '';
+        document.getElementById('bind-bank-ifsc').value = ex.ifsc || '';
       } else {
-        bBtn.className = 'py-2 rounded-xl bg-amber-500 text-black';
-        uBtn.className = 'py-2 rounded-xl bg-[#252628] text-zinc-300 border border-white/10';
-        bBox.classList.remove('hidden');
-        uBox.classList.add('hidden');
+        title.textContent = 'Add your UPI ID';
+        uForm.classList.remove('hidden');
+        bForm.classList.add('hidden');
+        const ex = methods.upi || {};
+        document.getElementById('bind-upi-holder').value = ex.holder || '';
+        document.getElementById('bind-upi-id').value = ex.upi || '';
+        document.getElementById('bind-upi-phone').value = ex.phone || (currentMember?.mobile || '');
       }
+
+      sheet.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     };
 
-    window.saveWithdrawMethodDetails = () => {
-      let obj = null;
-      if (selMethodType === 'upi') {
-        const upi = (document.getElementById('w-upi-input')?.value || '').trim();
+    window.closeBindAccountSheet = () => {
+      document.getElementById('bind-account-sheet').classList.add('hidden');
+    };
+
+    window.saveBoundPayoutMethod = () => {
+      const methods = getBoundMethods();
+
+      if (activePayoutTab === 'bank') {
+        const bankName = (document.getElementById('bind-bank-name').value || '').trim();
+        const holder = (document.getElementById('bind-bank-holder').value || '').trim();
+        const account = (document.getElementById('bind-bank-account').value || '').replace(/[^0-9]/g, '');
+        const phone = (document.getElementById('bind-bank-phone').value || '').replace(/[^0-9]/g, '');
+        const email = (document.getElementById('bind-bank-email').value || '').trim();
+        const ifsc = (document.getElementById('bind-bank-ifsc').value || '').trim().toUpperCase();
+
+        if (!bankName) {
+          alert('Please select a bank');
+          return;
+        }
+        if (!holder) {
+          alert("Please enter the recipient's full name");
+          return;
+        }
+        if (account.length < 8) {
+          alert('Please enter a valid bank account number');
+          return;
+        }
+        if (!/^[0-9]{10}$/.test(phone)) {
+          alert('Please enter a valid 10-digit phone number');
+          return;
+        }
+        if (ifsc.length < 5) {
+          alert('Please enter a valid IFSC code');
+          return;
+        }
+
+        methods.bank = {
+          type: 'bank',
+          bankName,
+          holder,
+          account,
+          phone,
+          email,
+          ifsc,
+          summary: `${bankName} | ${holder} | A/C: ${account} | IFSC: ${ifsc}`
+        };
+      } else {
+        const holder = (document.getElementById('bind-upi-holder').value || '').trim();
+        const upi = (document.getElementById('bind-upi-id').value || '').trim();
+        const phone = (document.getElementById('bind-upi-phone').value || '').replace(/[^0-9]/g, '');
+
+        if (!holder) {
+          alert("Please enter the recipient's full name");
+          return;
+        }
         if (!upi || !upi.includes('@')) {
-          alert('Please enter a valid UPI ID (e.g. name@ybl)');
+          alert('Please enter a valid UPI ID');
           return;
         }
-        obj = { type: 'upi', upi, summary: `UPI: ${upi}` };
-      } else {
-        const holder = (document.getElementById('w-bank-holder')?.value || '').trim();
-        const account = (document.getElementById('w-bank-acc')?.value || '').trim();
-        const ifsc = (document.getElementById('w-bank-ifsc')?.value || '').trim().toUpperCase();
-        if (!holder || account.length < 6 || ifsc.length < 5) {
-          alert('Please enter Account Holder Name, Account Number, and IFSC Code');
+        if (!/^[0-9]{10}$/.test(phone)) {
+          alert('Please enter a valid 10-digit phone number');
           return;
         }
-        obj = { type: 'bank', holder, account, ifsc, summary: `Bank (${holder} / ${account} / ${ifsc})` };
+
+        methods.upi = {
+          type: 'upi',
+          holder,
+          upi,
+          phone,
+          summary: `UPI: ${upi} (${holder})`
+        };
       }
-      localStorage.setItem(getMethodKey(), JSON.stringify(obj));
-      if (typeof isFirebaseConnected !== 'undefined' && isFirebaseConnected && db && curUser && curUser.mobile) {
-        db.ref('aviator_users/' + curUser.mobile + '/savedWithdrawMethod').set(obj);
-      }
-      renderMethodCard();
-      alert('Withdrawal method saved!');
+
+      setBoundMethods(methods);
+      closeBindAccountSheet();
+      renderBoundAccountCard();
+      alert('Payout account saved successfully!');
     };
 
-    window.enableWithdrawMethodEdit = () => {
-      const saved = getSavedMethod();
-      document.getElementById('w-saved-method-card')?.classList.add('hidden');
-      document.getElementById('w-method-editor')?.classList.remove('hidden');
-      if (saved) {
-        selectWithdrawMethodType(saved.type || 'upi');
-        if (saved.type === 'upi') {
-          document.getElementById('w-upi-input').value = saved.upi || '';
-        } else {
-          document.getElementById('w-bank-holder').value = saved.holder || '';
-          document.getElementById('w-bank-acc').value = saved.account || '';
-          document.getElementById('w-bank-ifsc').value = saved.ifsc || '';
-        }
-      }
-    };
-
-    window.submitPageWithdrawRequest = () => {
-      const amt = parseFloat(document.getElementById('w-amt-input')?.value);
-      let saved = getSavedMethod();
-      if (!saved) {
-        alert('Please save your UPI ID or Bank details first');
-        return;
-      }
-      const rem = Math.max(0, Math.ceil(curWager));
-      if (rem > 0) {
-        alert(`Cannot withdraw yet! you need to play ₹${rem}`);
-        return;
-      }
-      if (!amt || amt < 100) {
-        alert('Minimum withdrawal amount is ₹100');
-        return;
-      }
-      if (amt > curBalance) {
-        alert('Insufficient wallet balance!');
+    window.submitClubWithdrawal = () => {
+      const methods = getBoundMethods();
+      const chosen = methods[activePayoutTab];
+      if (!chosen) {
+        alert('Please add your beneficiary bank account or UPI ID first');
+        openBindAccountSheet();
         return;
       }
 
-      curBalance -= amt;
-      if (curUser) {
-        curUser.balance = curBalance;
-        localStorage.setItem('aviator_current_user', JSON.stringify(curUser));
+      const remWager = Math.max(0, Math.ceil(remainingPlayWager));
+      if (remWager > 0) {
+        alert(`Need to bet ₹${remWager} more before you can withdraw!`);
+        return;
       }
-      refreshBalanceWagerUI();
+
+      const amt = parseFloat(document.getElementById('withdraw-amount-input').value);
+      if (isNaN(amt) || amt < MIN_WITHDRAW || amt > MAX_WITHDRAW) {
+        alert(`Withdrawal amount must be between ₹${MIN_WITHDRAW} and ₹${MAX_WITHDRAW}`);
+        return;
+      }
+      if (amt > walletBalance) {
+        alert('Insufficient available balance!');
+        return;
+      }
+
+      walletBalance = parseFloat((walletBalance - amt).toFixed(2));
+      if (currentMember) {
+        currentMember.balance = walletBalance;
+        localStorage.setItem('aviator_current_user', JSON.stringify(currentMember));
+      }
+      updateWalletBalancesUI();
 
       const txn = {
         id: 'WTH' + Date.now(),
-        mobile: curUser ? curUser.mobile : '0000000000',
-        name: curUser ? curUser.name : 'Player',
+        mobile: currentMember ? currentMember.mobile : '0000000000',
+        name: chosen.holder || (currentMember ? currentMember.name : 'Member'),
         type: 'withdraw',
-        methodType: saved.type,
+        methodType: activePayoutTab,
         amount: amt,
-        reference: saved.summary || saved.upi || saved.account,
+        reference: chosen.summary,
         status: 'Pending',
         timestamp: Date.now()
       };
 
       if (typeof isFirebaseConnected !== 'undefined' && isFirebaseConnected && db) {
         db.ref('aviator_txns/' + txn.id).set(txn);
-        if (curUser && curUser.mobile) {
-          db.ref('aviator_users/' + curUser.mobile + '/balance').set(curBalance);
+        if (currentMember && currentMember.mobile) {
+          db.ref('aviator_users/' + currentMember.mobile + '/balance').set(walletBalance);
         }
       } else {
         const list = JSON.parse(localStorage.getItem('aviator_txns') || '[]');
@@ -326,64 +779,71 @@
         localStorage.setItem('aviator_txns', JSON.stringify(list));
       }
 
-      document.getElementById('w-amt-input').value = '';
-      alert(`Withdrawal request of ₹${amt} submitted!`);
+      document.getElementById('withdraw-amount-input').value = '';
+      updateReceivedPreview();
+      alert(`Withdrawal request of ₹${amt.toFixed(2)} submitted!`);
     };
 
-    function renderWithdrawHistoryList(txnsArr) {
-      const listEl = document.getElementById('user-withdrawals-list');
-      const cntEl = document.getElementById('withdraw-history-count');
+    window.scrollToWithdrawHistory = () => {
+      document.getElementById('withdraw-history-section')?.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    function renderWithdrawHistory(txns) {
+      const listEl = document.getElementById('w-history-list');
+      const badgeEl = document.getElementById('w-history-badge');
       if (!listEl) return;
 
-      const filtered = curUser && curUser.mobile
-        ? txnsArr.filter(t => t && t.type === 'withdraw' && String(t.mobile) === String(curUser.mobile))
-        : txnsArr.filter(t => t && t.type === 'withdraw');
+      const filtered = (currentMember && currentMember.mobile)
+        ? txns.filter(t => t && t.type === 'withdraw' && String(t.mobile) === String(currentMember.mobile))
+        : txns.filter(t => t && t.type === 'withdraw');
 
       filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-      if (cntEl) cntEl.textContent = String(filtered.length);
+      if (badgeEl) badgeEl.textContent = String(filtered.length);
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="text-xs text-zinc-500 text-center py-3">No withdrawal records yet.</div>`;
+        listEl.innerHTML = `<div class="py-6 text-center text-xs text-zinc-500">No withdrawal records yet</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(t => {
         const st = t.status || 'Pending';
-        const badgeCls = st === 'Approved'
-          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+        const pillCls = st === 'Approved'
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35'
           : st === 'Rejected'
-          ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-          : 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/35'
+          : 'bg-amber-500/20 text-amber-300 border-amber-500/35';
 
-        const remarkHtml = t.remark
-          ? `<div class="mt-1.5 text-[11px] bg-[#1b1c1d] border border-cyan-500/25 rounded-lg px-2.5 py-1.5 text-cyan-200"><strong class="text-cyan-400">Admin Remark:</strong> ${t.remark}</div>`
-          : `<div class="mt-1 text-[10px] text-zinc-500">Remark: Pending review</div>`;
+        const dtStr = t.timestamp ? new Date(t.timestamp).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+        const remarkBlock = t.remark
+          ? `<div class="mt-2 bg-[#0c0d10] border border-rose-500/25 rounded-xl px-2.5 py-1.5 text-[11px] text-rose-200"><strong class="text-rose-400">Admin Remark:</strong> ${t.remark}</div>`
+          : `<div class="mt-1.5 text-[10px] text-zinc-500">Remark: Under review</div>`;
 
         return `
-          <div class="bg-[#111214] border border-white/10 rounded-2xl p-3 text-xs">
+          <div class="bg-[#0c0d10] border border-white/10 rounded-2xl p-3 text-xs">
             <div class="flex items-center justify-between">
-              <div class="font-extrabold text-white">₹${Number(t.amount || 0).toFixed(2)}</div>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badgeCls}">${st}</span>
+              <div class="font-black text-white">₹${Number(t.amount || 0).toFixed(2)}</div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${pillCls}">${st}</span>
             </div>
-            <div class="text-[10px] font-mono text-zinc-400 mt-1">${t.reference || '-'}</div>
-            ${remarkHtml}
+            <div class="text-[10px] font-mono text-zinc-400 mt-1 break-all">${t.reference || '-'}</div>
+            <div class="text-[10px] text-zinc-500 mt-0.5">${dtStr}</div>
+            ${remarkBlock}
           </div>
         `;
       }).join('');
     }
 
-    function initWithdrawHistoryListener() {
+    window.syncUserWalletFromDB = () => {
       const localTxns = JSON.parse(localStorage.getItem('aviator_txns') || '[]');
-      renderWithdrawHistoryList(localTxns);
+      renderWithdrawHistory(localTxns);
 
       if (typeof isFirebaseConnected !== 'undefined' && isFirebaseConnected && db) {
-        if (curUser && curUser.mobile) {
-          db.ref('aviator_users/' + curUser.mobile).on('value', snap => {
+        if (currentMember && currentMember.mobile) {
+          db.ref('aviator_users/' + currentMember.mobile).on('value', snap => {
             if (snap.exists()) {
               const u = snap.val();
-              if (u.balance !== undefined) curBalance = parseFloat(u.balance) || 0;
-              if (u.remainingWager !== undefined) curWager = parseFloat(u.remainingWager) || 0;
-              refreshBalanceWagerUI();
+              if (u.balance !== undefined) walletBalance = parseFloat(u.balance) || 0;
+              if (u.remainingWager !== undefined) remainingPlayWager = parseFloat(u.remainingWager) || 0;
+              updateWalletBalancesUI();
             }
           });
         }
@@ -393,15 +853,113 @@
             if (c.val()) arr.push(c.val());
           });
           localStorage.setItem('aviator_txns', JSON.stringify(arr));
-          renderWithdrawHistoryList(arr);
+          renderWithdrawHistory(arr);
         });
       }
-    }
+    };
 
-    loadUserSafe();
-    renderMethodCard();
-    initWithdrawHistoryListener();
+    loadMemberData();
+    switchPayoutMethodTab('bank');
+    syncUserWalletFromDB();
     lucide.createIcons();
   </script>
+  <a
+    id="apex-floating-support"
+    href="https://t.me/InvestProSupport_Bot"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Support"
+    title="Support"
+    class="apex-edge-support rest-out"
+  >
+    <i data-lucide="message-circle-question" class="w-5 h-5 shrink-0"></i>
+    <span class="text-[11px] font-black tracking-wide uppercase">Support</span>
+  </a>
+  <script>
+    (function setupEdgeSupportMotion() {
+      const btn = document.getElementById('apex-floating-support');
+      if (!btn) return;
+      let stopTimer = null;
+
+      function syncSupportVisibilityForGameScreen() {
+        const gameShell = document.getElementById('main-game-shell');
+        const isGameVisible = !!(gameShell && !gameShell.classList.contains('hidden'));
+        btn.style.display = isGameVisible ? 'none' : 'inline-flex';
+      }
+
+      function onScreenMove() {
+        syncSupportVisibilityForGameScreen();
+        if (btn.style.display === 'none') return;
+        btn.classList.remove('rest-out');
+        btn.classList.add('moving-in');
+        clearTimeout(stopTimer);
+        stopTimer = setTimeout(() => {
+          btn.classList.remove('moving-in');
+          btn.classList.add('rest-out');
+        }, 420);
+      }
+
+      ['scroll', 'touchmove', 'wheel', 'click'].forEach(evt => {
+        window.addEventListener(evt, onScreenMove, { passive: true });
+      });
+
+      const obs = new MutationObserver(syncSupportVisibilityForGameScreen);
+      const gameShell = document.getElementById('main-game-shell');
+      if (gameShell) {
+        obs.observe(gameShell, { attributes: true, attributeFilter: ['class'] });
+      }
+      syncSupportVisibilityForGameScreen();
+    })();
+  </script>
+
+  <script>
+    (function initStyledApexAlerts() {
+      let pendingCallback = null;
+
+      function inferAlertTone(msg) {
+        const s = String(msg || '').toLowerCase();
+        if (s.includes('invalid') || s.includes('incorrect') || s.includes('insufficient') || s.includes('cannot') || s.includes('expired') || s.includes('blocked') || s.includes('error') || s.includes('fail') || s.includes('not found')) {
+          return { tone: 'error', title: 'Alert', symbol: '!' };
+        }
+        if (s.includes('please enter') || s.includes('must be') || s.includes('select') || s.includes('add your') || s.includes('need to bet')) {
+          return { tone: 'warn', title: 'Attention', symbol: '!' };
+        }
+        return { tone: 'info', title: 'Apex Aviator Club', symbol: '✓' };
+      }
+
+      window.apexShowAlert = function(message, onClose) {
+        const backdrop = document.getElementById('apex-styled-alert-modal');
+        const msgEl = document.getElementById('apex-alert-msg');
+        const titleEl = document.getElementById('apex-alert-title');
+        const badgeEl = document.getElementById('apex-alert-badge');
+        pendingCallback = typeof onClose === 'function' ? onClose : null;
+
+        if (!backdrop || !msgEl) {
+          return;
+        }
+        const info = inferAlertTone(message);
+        msgEl.textContent = String(message || '');
+        if (titleEl) titleEl.textContent = info.title;
+        if (badgeEl) {
+          badgeEl.className = 'apex-alert-icon-badge ' + info.tone;
+          badgeEl.textContent = info.symbol;
+        }
+        backdrop.classList.add('open');
+      };
+
+      window.closeApexStyledAlert = function() {
+        const backdrop = document.getElementById('apex-styled-alert-modal');
+        if (backdrop) backdrop.classList.remove('open');
+        const cb = pendingCallback;
+        pendingCallback = null;
+        if (cb) cb();
+      };
+
+      window.alert = function(msg) {
+        window.apexShowAlert(msg);
+      };
+    })();
+  </script>
+
 </body>
 </html>

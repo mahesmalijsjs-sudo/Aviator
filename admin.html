@@ -12,8 +12,106 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
     body { font-family: 'Inter', sans-serif; background-color: #09090b; }
+    .apex-styled-alert-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(4, 5, 8, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .apex-styled-alert-backdrop.open {
+      display: flex;
+    }
+    .apex-styled-alert-card {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      background: linear-gradient(165deg, #1d202b 0%, #14161e 55%, #0e1016 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.8), 0 0 28px rgba(229, 25, 55, 0.18);
+      text-align: center;
+      overflow: hidden;
+      animation: apexAlertPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apex-styled-alert-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, #e51937 0%, #fb7185 50%, #f59e0b 100%);
+    }
+    @keyframes apexAlertPop {
+      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .apex-alert-icon-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .apex-alert-icon-badge.info {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #34d399;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+    }
+    .apex-alert-icon-badge.warn {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);
+    }
+    .apex-alert-icon-badge.error {
+      background: linear-gradient(145deg, rgba(229, 25, 55, 0.26), rgba(159, 18, 57, 0.14));
+      border: 1px solid rgba(251, 113, 133, 0.48);
+      color: #fb7185;
+      box-shadow: 0 8px 20px rgba(229, 25, 55, 0.24);
+    }
+    .apex-alert-ok-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #e51937 0%, #be123c 100%);
+      box-shadow: 0 8px 20px rgba(229, 25, 55, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .apex-alert-ok-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
+    }
   </style>
 </head>
+  <div id="apex-styled-alert-modal" class="apex-styled-alert-backdrop" role="dialog" aria-modal="true">
+    <div class="apex-styled-alert-card">
+      <div id="apex-alert-badge" class="apex-alert-icon-badge info">!</div>
+      <div id="apex-alert-title" class="text-sm font-black text-white tracking-wide">Apex Club Notice</div>
+      <p id="apex-alert-msg" class="text-xs text-zinc-300 leading-relaxed mt-2 mb-4 whitespace-pre-line"></p>
+      <button type="button" onclick="closeApexStyledAlert()" class="apex-alert-ok-btn">OK</button>
+    </div>
+  </div>
+
 <body class="min-h-screen bg-[#09090b] text-white antialiased">
 
   <!-- LOGIN SCREEN -->
@@ -206,5 +304,55 @@
   </div>
 
   <script src="admin.js"></script>
+
+  <script>
+    (function initStyledApexAlerts() {
+      let pendingCallback = null;
+
+      function inferAlertTone(msg) {
+        const s = String(msg || '').toLowerCase();
+        if (s.includes('invalid') || s.includes('incorrect') || s.includes('insufficient') || s.includes('cannot') || s.includes('expired') || s.includes('blocked') || s.includes('error') || s.includes('fail') || s.includes('not found')) {
+          return { tone: 'error', title: 'Alert', symbol: '!' };
+        }
+        if (s.includes('please enter') || s.includes('must be') || s.includes('select') || s.includes('add your') || s.includes('need to bet')) {
+          return { tone: 'warn', title: 'Attention', symbol: '!' };
+        }
+        return { tone: 'info', title: 'Apex Aviator Club', symbol: '✓' };
+      }
+
+      window.apexShowAlert = function(message, onClose) {
+        const backdrop = document.getElementById('apex-styled-alert-modal');
+        const msgEl = document.getElementById('apex-alert-msg');
+        const titleEl = document.getElementById('apex-alert-title');
+        const badgeEl = document.getElementById('apex-alert-badge');
+        pendingCallback = typeof onClose === 'function' ? onClose : null;
+
+        if (!backdrop || !msgEl) {
+          return;
+        }
+        const info = inferAlertTone(message);
+        msgEl.textContent = String(message || '');
+        if (titleEl) titleEl.textContent = info.title;
+        if (badgeEl) {
+          badgeEl.className = 'apex-alert-icon-badge ' + info.tone;
+          badgeEl.textContent = info.symbol;
+        }
+        backdrop.classList.add('open');
+      };
+
+      window.closeApexStyledAlert = function() {
+        const backdrop = document.getElementById('apex-styled-alert-modal');
+        if (backdrop) backdrop.classList.remove('open');
+        const cb = pendingCallback;
+        pendingCallback = null;
+        if (cb) cb();
+      };
+
+      window.alert = function(msg) {
+        window.apexShowAlert(msg);
+      };
+    })();
+  </script>
+
 </body>
 </html>

@@ -102,7 +102,7 @@ function loginAdmin() {
     sessionStorage.setItem('aviator_admin_ok', 'true');
     initAdminDashboard();
   } else {
-    alert('Invalid Username or PIN');
+    (window.apexShowAlert || alert)('Invalid Username or PIN');
   }
 }
 
@@ -215,7 +215,7 @@ function updateLiveSessionHeader() {
 
 function writeOverrideToFirebase(sessionId, payload, successLabel) {
   if (!isFirebaseConnected || !db) {
-    alert('Firebase is not connected! Check internet or firebase-config.js');
+    (window.apexShowAlert || alert)('Firebase is not connected! Check internet or firebase-config.js');
     return;
   }
 
@@ -227,7 +227,7 @@ function writeOverrideToFirebase(sessionId, payload, successLabel) {
     })
     .catch(err => {
       updateFirebaseStatusPill(false, 'WRITE FAILED: ' + err.code);
-      alert(
+      (window.apexShowAlert || alert)(
         'Firebase Write Blocked!\n\n' +
         'Open Firebase Console (investpro-c1db5) -> Build -> Realtime Database -> Rules and set:\n' +
         '{ "rules": { ".read": true, ".write": true } }\n\n' +
@@ -273,7 +273,7 @@ window.customizeActiveSessionCrash = (newMult) => {
 window.applyActiveSessionCustom = () => {
   const val = parseFloat(document.getElementById('session-custom-mult').value);
   if (!val || val < 1.01) {
-    alert('Enter a valid multiplier >= 1.01');
+    (window.apexShowAlert || alert)('Enter a valid multiplier >= 1.01');
     return;
   }
   customizeActiveSessionCrash(val);
@@ -310,7 +310,7 @@ window.crashNowImmediate = () => {
       })
       .catch(err => {
         updateFirebaseStatusPill(false, 'WRITE FAILED: ' + err.code);
-        alert(
+        (window.apexShowAlert || alert)(
           'Firebase Write Blocked!\n\n' +
           'Open Firebase Console (investpro-c1db5) -> Build -> Realtime Database -> Rules and set:\n' +
           '{ "rules": { ".read": true, ".write": true } }\n\n' +
@@ -334,7 +334,7 @@ window.crashNowImmediate = () => {
 window.lockNextRoundMultiplier = () => {
   const val = parseFloat(document.getElementById('next-round-input').value);
   if (!val || val < 1.01) {
-    alert('Enter a multiplier >= 1.01');
+    (window.apexShowAlert || alert)('Enter a multiplier >= 1.01');
     return;
   }
   const now = getAdminNow();
@@ -375,7 +375,7 @@ window.addPlayerBalance = () => {
   const mobile = document.getElementById('player-mobile-input').value.trim();
   const addAmt = parseFloat(document.getElementById('player-bal-input').value);
   if (!mobile || isNaN(addAmt) || addAmt <= 0) {
-    alert('Enter valid 10-digit Mobile and Amount');
+    (window.apexShowAlert || alert)('Enter valid 10-digit Mobile and Amount');
     return;
   }
 
@@ -386,7 +386,7 @@ window.addPlayerBalance = () => {
         user.remainingWager = (parseFloat(user.remainingWager) || 0) + addAmt;
       }
       return user;
-    }).catch(err => alert('Firebase Error: ' + err.message));
+    }).catch(err => (window.apexShowAlert || alert)('Firebase Error: ' + err.message));
   }
 
   const users = JSON.parse(localStorage.getItem('aviator_registered_users') || '{}');
@@ -403,17 +403,17 @@ window.addPlayerBalance = () => {
     localStorage.setItem('aviator_current_user', JSON.stringify(cur));
   }
 
-  alert(`Added ₹${addAmt} to ${mobile} (+₹${addAmt} play requirement)`);
+  (window.apexShowAlert || alert)(`Added ₹${addAmt} to ${mobile} (+₹${addAmt} play requirement)`);
 };
 
 window.saveUpiSetting = () => {
   const upi = document.getElementById('upi-setting-input').value.trim();
   if (isFirebaseConnected && db) {
     db.ref('aviator_settings/upiId').set(upi)
-      .then(() => alert('UPI ID Saved!'))
-      .catch(err => alert('Firebase Error: ' + err.message));
+      .then(() => (window.apexShowAlert || alert)('UPI ID Saved!'))
+      .catch(err => (window.apexShowAlert || alert)('Firebase Error: ' + err.message));
   } else {
-    alert('UPI ID Saved Locally!');
+    (window.apexShowAlert || alert)('UPI ID Saved Locally!');
   }
 };
 
@@ -572,14 +572,14 @@ window.previewAdminQrFile = async (event) => {
       phEl.classList.add("hidden");
     }
   } catch (e) {
-    alert("Could not read image: " + e.message);
+    (window.apexShowAlert || alert)("Could not read image: " + e.message);
   }
 };
 
 window.saveUploadedQrImage = () => {
   const tier = document.getElementById("qr-tier-select")?.value || "default";
   if (!pendingUploadedQrDataUrl) {
-    alert("Please choose a QR image first!");
+    (window.apexShowAlert || alert)("Please choose a QR image first!");
     return;
   }
   const dbPath = tier === "default" ? "aviator_settings/qrImage" : `aviator_settings/qrByAmount/${tier}`;
@@ -589,9 +589,9 @@ window.saveUploadedQrImage = () => {
 
   if (isFirebaseConnected && db) {
     db.ref(dbPath).set(pendingUploadedQrDataUrl)
-      .then(() => alert(`QR saved (${tier === "default" ? "Default" : "₹" + tier})!`))
-      .catch(err => alert("Firebase Save Error: " + err.message));
+      .then(() => (window.apexShowAlert || alert)(`QR saved (${tier === "default" ? "Default" : "₹" + tier})!`))
+      .catch(err => (window.apexShowAlert || alert)("Firebase Save Error: " + err.message));
   } else {
-    alert(`QR saved locally (${tier === "default" ? "Default" : "₹" + tier})!`);
+    (window.apexShowAlert || alert)(`QR saved locally (${tier === "default" ? "Default" : "₹" + tier})!`);
   }
 };

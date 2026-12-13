@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ApexUpiPay - Payment Gateway</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    .utr-glow {
+      box-shadow: 0 0 22px rgba(229, 25, 55, 0.24);
+    }
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .apex-spinner {
+      animation: spinSlow 0.85s linear infinite;
+    }
+  
+    .apex-edge-support {
+      position: fixed;
+      right: 12px;
+      bottom: 84px;
+      z-index: 35;
+      height: 46px;
+      padding: 0 12px 0 11px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #e51937 0%, #be123c 100%);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 26px rgba(229, 25, 55, 0.52);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      transform: translateX(0px) scale(1);
+      opacity: 1;
+      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .apex-edge-support.moving-in {
+      right: -34px;
+      transform: translateX(10px) scale(0.94);
+      opacity: 0.72;
+    }
+    .apex-edge-support.rest-out {
+      right: 12px;
+      transform: translateX(0px) scale(1);
+      opacity: 1;
+    }
+    .apex-styled-alert-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(4, 5, 8, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .apex-styled-alert-backdrop.open {
+      display: flex;
+    }
+    .apex-styled-alert-card {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      background: linear-gradient(165deg, #1d202b 0%, #14161e 55%, #0e1016 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.8), 0 0 28px rgba(229, 25, 55, 0.18);
+      text-align: center;
+      overflow: hidden;
+      animation: apexAlertPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apex-styled-alert-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, #e51937 0%, #fb7185 50%, #f59e0b 100%);
+    }
+    @keyframes apexAlertPop {
+      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .apex-alert-icon-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .apex-alert-icon-badge.info {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #34d399;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+    }
+    .apex-alert-icon-badge.warn {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);
+    }
+    .apex-alert-icon-badge.error {
+      background: linear-gradient(145deg, rgba(229, 25, 55, 0.26), rgba(159, 18, 57, 0.14));
+      border: 1px solid rgba(251, 113, 133, 0.48);
+      color: #fb7185;
+      box-shadow: 0 8px 20px rgba(229, 25, 55, 0.24);
+    }
+    .apex-alert-ok-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #e51937 0%, #be123c 100%);
+      box-shadow: 0 8px 20px rgba(229, 25, 55, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .apex-alert-ok-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
+    }
+  </style>
+</head>
+  <div id="apex-styled-alert-modal" class="apex-styled-alert-backdrop" role="dialog" aria-modal="true">
+    <div class="apex-styled-alert-card">
+      <div id="apex-alert-badge" class="apex-alert-icon-badge info">!</div>
+      <div id="apex-alert-title" class="text-sm font-black text-white tracking-wide">Apex Club Notice</div>
+      <p id="apex-alert-msg" class="text-xs text-zinc-300 leading-relaxed mt-2 mb-4 whitespace-pre-line"></p>
+      <button type="button" onclick="closeApexStyledAlert()" class="apex-alert-ok-btn">OK</button>
+    </div>
+  </div>
+
+<body class="min-h-screen bg-[#09090b] text-white flex justify-center antialiased">
+
+  <!-- LOADING OVERLAY -->
+  <div id="gw-loading-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-32 h-28 rounded-2xl bg-[#181920]/95 border border-white/15 shadow-2xl flex flex-col items-center justify-center gap-2.5">
+      <div class="w-9 h-9 rounded-full border-[3px] border-white/15 border-t-rose-500 apex-spinner"></div>
+      <span class="text-xs font-bold text-zinc-200 tracking-wide">loading...</span>
+    </div>
+  </div>
+
+  <div class="w-full max-w-[430px] min-h-screen bg-[#0c0d10] flex flex-col justify-between pb-24 shadow-2xl">
+
+    <div class="space-y-4">
+      <!-- Top Gateway Header -->
+      <header class="bg-[#14151a] border-b border-white/10 px-4 h-12 flex items-center justify-between sticky top-0 z-20">
+        <a href="deposit.html" onclick="showGwLoading()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-200">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </a>
+        <h1 class="text-sm font-black tracking-wide text-white">ApexUpiPay</h1>
+        <a href="https://t.me/InvestProSupport_Bot" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-300">
+          Customer Service
+        </a>
+      </header>
+
+      <div class="px-4 space-y-4">
+        <!-- Amount & Timer Banner -->
+        <div class="bg-[#15161c] border border-white/10 rounded-2xl px-4 py-3 flex items-center justify-between shadow-lg">
+          <button type="button" onclick="copyGatewayAmount()" class="flex items-center gap-2 text-left group">
+            <span id="gw-amount-display" class="text-2xl font-black text-white">₹500.00</span>
+            <span class="w-6 h-6 rounded-lg bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-zinc-300">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </span>
+          </button>
+
+          <div id="gw-countdown" class="font-mono text-base font-black text-rose-400 bg-[#0c0d10] px-3 py-1 rounded-xl border border-rose-500/25">
+            14:50
+          </div>
+        </div>
+
+        <!-- Choose a Payment Method (PhonePe shown, non-clickable as requested) -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+            <span>&#9679;</span>
+            <span>Choose a payment method to pay</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-gradient-to-br from-[#132a3b] to-[#15161c] border border-sky-400/35 p-3 flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 font-black text-[10px] flex items-center justify-center shrink-0">
+                P
+              </span>
+              <div class="leading-tight">
+                <div class="text-xs font-extrabold text-white">Paytm</div>
+                <div class="text-[9px] text-zinc-400">QR / UPI Scan</div>
+              </div>
+            </div>
+
+            <!-- PhonePe card: non-clickable (pointer-events-none, aria-disabled) -->
+            <div
+              aria-disabled="true"
+              class="rounded-2xl bg-gradient-to-br from-[#231538] to-[#15161c] border border-purple-400/25 p-3 flex items-center gap-2.5 opacity-80 pointer-events-none select-none"
+            >
+              <span class="w-8 h-8 rounded-full bg-purple-600/30 border border-purple-400/40 text-purple-200 font-black text-xs flex items-center justify-center shrink-0">
+                पे
+              </span>
+              <div class="leading-tight">
+                <div class="text-xs font-extrabold text-purple-200">PhonePe</div>
+                <div class="text-[9px] text-purple-300/70">Scan QR Only</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Scan Box -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+            <span>&#9679;</span>
+            <span>Use Mobile Scan code to pay</span>
+          </div>
+
+          <div class="bg-[#15161c] border border-white/10 rounded-3xl p-4 flex flex-col items-center text-center space-y-3 shadow-xl">
+            <div class="bg-white p-2.5 rounded-2xl shadow-md flex items-center justify-center min-h-[184px] min-w-[184px]">
+              <img id="gw-qr-img" src="" alt="Payment QR" class="hidden w-44 h-44 object-contain rounded-lg" />
+              <svg id="gw-qr-svg" class="w-44 h-44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="100" fill="#ffffff"/>
+                <rect x="6" y="6" width="26" height="26" fill="none" stroke="#000" stroke-width="5"/>
+                <rect x="13" y="13" width="12" height="12" fill="#000"/>
+                <rect x="68" y="6" width="26" height="26" fill="none" stroke="#000" stroke-width="5"/>
+                <rect x="75" y="13" width="12" height="12" fill="#000"/>
+                <rect x="6" y="68" width="26" height="26" fill="none" stroke="#000" stroke-width="5"/>
+                <rect x="13" y="75" width="12" height="12" fill="#000"/>
+                <rect x="40" y="8" width="6" height="6" fill="#000"/><rect x="52" y="8" width="6" height="12" fill="#000"/>
+                <rect x="40" y="20" width="6" height="12" fill="#000"/><rect x="46" y="26" width="12" height="6" fill="#000"/>
+                <rect x="8" y="40" width="12" height="6" fill="#000"/><rect x="26" y="40" width="6" height="12" fill="#000"/>
+                <rect x="40" y="40" width="20" height="20" rx="3" fill="#e51937"/>
+                <text x="50" y="53" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">UPI</text>
+                <rect x="68" y="40" width="12" height="6" fill="#000"/><rect x="86" y="40" width="8" height="12" fill="#000"/>
+                <rect x="68" y="52" width="6" height="10" fill="#000"/><rect x="78" y="56" width="14" height="6" fill="#000"/>
+                <rect x="40" y="68" width="6" height="12" fill="#000"/><rect x="52" y="68" width="12" height="6" fill="#000"/>
+                <rect x="46" y="84" width="14" height="8" fill="#000"/><rect x="68" y="72" width="12" height="12" fill="#000"/>
+                <rect x="84" y="76" width="10" height="16" fill="#000"/><rect x="68" y="88" width="12" height="6" fill="#000"/>
+              </svg>
+            </div>
+
+            <div class="flex items-center gap-2 bg-[#0c0d10] px-3 py-1 rounded-full border border-white/10">
+              <span id="gw-upi-label" class="font-mono text-[11px] font-bold text-emerald-400">Q405136300@ybl</span>
+              <button type="button" onclick="copyGatewayUpi()" class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">
+                Copy
+              </button>
+            </div>
+
+            <div class="space-y-1 text-[11px] text-emerald-300 leading-snug">
+              <p>Tip: You can also take a screenshot on this mobile and scan it from your payment app to pay.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input UTR / Paste UTR -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+            <span>&#9679;</span>
+            <span>Input UTR/ Paste UTR</span>
+          </div>
+          <p class="text-[11px] font-bold text-rose-400">
+            If you do not fill UTR / paste UTR, verification will fail.
+          </p>
+
+          <div class="utr-glow flex items-center bg-[#15161c] border border-rose-500/40 focus-within:border-emerald-400 rounded-2xl px-3.5 h-12 transition">
+            <input
+              id="gw-utr-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="12"
+              placeholder="Input 12 digits here"
+              oninput="handleGwUtrInput(this)"
+              class="w-full bg-transparent text-xs font-mono font-bold tracking-wider text-white placeholder:text-zinc-500 focus:outline-none"
+            />
+            <button type="button" onclick="pasteGwUtrFromClipboard()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold text-[11px] shrink-0">
+              Paste
+            </button>
+          </div>
+        </div>
+
+        <!-- Important Reminder -->
+        <div class="space-y-1.5 pt-1">
+          <div class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+            <span>&#9679;</span>
+            <span>Important reminder:</span>
+          </div>
+          <div class="text-[11px] text-zinc-400 space-y-1 pl-3">
+            <p>1. Do not pay for the same link repeatedly!</p>
+            <p>2. Enter exact 12-digit UTR number after completing payment.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Cancel & Submit UTR Bar -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-[#14151a]/95 backdrop-blur-md border-t border-white/10 px-4 py-2.5 grid grid-cols-12 gap-2.5">
+      <button type="button" onclick="cancelGatewayPayment()" class="col-span-4 h-11 rounded-xl bg-[#25262e] hover:bg-[#31333d] border border-white/10 text-xs font-extrabold text-zinc-200 transition">
+        Cancel
+      </button>
+      <button id="gw-submit-btn" type="button" onclick="submitGatewayUtr()" class="col-span-8 h-11 rounded-xl bg-zinc-700 text-zinc-300 font-extrabold text-xs tracking-wide transition">
+        Submit (UTR not entered)
+      </button>
+    </div>
+  </div>
+
+  <!-- Pending Modal -->
+  <div id="gw-pending-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="w-full max-w-[350px] bg-[#15161c] border border-emerald-500/35 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+        <i data-lucide="hourglass" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-base font-black text-white">Deposit Submitted</h3>
+        <p class="text-xs font-bold text-emerald-300">Your deposit is pending, please wait 2..3.. minutes</p>
+      </div>
+      <a href="deposit.html" onclick="showGwLoading()" class="inline-flex items-center justify-center w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-extrabold text-xs text-white">
+        Back to Deposit
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const gwAmount = Math.max(500, parseFloat(urlParams.get('amount') || '500') || 500);
+    const gwMethod = urlParams.get('method') || 'UPI-QR';
+    const gwChannel = urlParams.get('channel') || 'Smart pick';
+
+    let gwSec = 890; // 14:50
+    let gwTimer = null;
+    let gwUpi = 'Q405136300@ybl';
+    let gwQrMap = JSON.parse(localStorage.getItem('aviator_qr_map') || '{}');
+    let gwDefaultQr = '';
+
+    window.showGwLoading = (ms = 0) => {
+      const ov = document.getElementById('gw-loading-overlay');
+      if (ov) ov.classList.remove('hidden');
+      if (ms > 0) {
+        setTimeout(() => ov?.classList.add('hidden'), ms);
+      }
+    };
+
+    function initGatewayView() {
+      showGwLoading(320);
+      document.getElementById('gw-amount-display').textContent = `₹${gwAmount.toFixed(2)}`;
+
+      if (typeof isFirebaseConnected !== 'undefined' && isFirebaseConnected && db) {
+        db.ref('aviator_settings/upiId').on('value', snap => {
+          if (snap.exists() && snap.val()) {
+            gwUpi = String(snap.val()).trim();
+            document.getElementById('gw-upi-label').textContent = gwUpi;
+          }
+        });
+        db.ref('aviator_settings/qrImage').on('value', snap => {
+          if (snap.exists() && snap.val()) {
+            gwDefaultQr = snap.val();
+            gwQrMap.default = gwDefaultQr;
+            renderGwQr();
+          }
+        });
+        db.ref('aviator_settings/qrByAmount').on('value', snap => {
+          if (snap.exists() && snap.val()) {
+            gwQrMap = Object.assign({}, gwQrMap, snap.val());
+            renderGwQr();
+          }
+        });
+      }
+      renderGwQr();
+      startGwCountdown();
+    }
+
+    function renderGwQr() {
+      const imgEl = document.getElementById('gw-qr-img');
+      const svgEl = document.getElementById('gw-qr-svg');
+      const key = String(Math.floor(gwAmount));
+      const src = gwQrMap[key] || gwQrMap.default || gwDefaultQr || '';
+      if (src && imgEl && svgEl) {
+        imgEl.src = src;
+        imgEl.classList.remove('hidden');
+        svgEl.classList.add('hidden');
+      } else if (imgEl && svgEl) {
+        imgEl.classList.add('hidden');
+        svgEl.classList.remove('hidden');
+      }
+    }
+
+    function startGwCountdown() {
+      clearInterval(gwTimer);
+      const lbl = document.getElementById('gw-countdown');
+      const tick = () => {
+        const m = Math.floor(gwSec / 60);
+        const s = gwSec % 60;
+        if (lbl) lbl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        if (gwSec <= 0) {
+          clearInterval(gwTimer);
+          alert('Payment session expired! Please create a new deposit order.');
+          window.location.href = 'deposit.html';
+          return;
+        }
+        gwSec--;
+      };
+      tick();
+      gwTimer = setInterval(tick, 1000);
+    }
+
+    window.copyGatewayAmount = () => {
+      navigator.clipboard?.writeText(String(gwAmount));
+      alert('Amount copied: ₹' + gwAmount.toFixed(2));
+    };
+
+    window.copyGatewayUpi = () => {
+      navigator.clipboard?.writeText(gwUpi);
+      alert('UPI ID copied: ' + gwUpi);
+    };
+
+    function updateGwSubmitButtonState() {
+      const utr = (document.getElementById('gw-utr-input')?.value || '').replace(/[^0-9]/g, '');
+      const btn = document.getElementById('gw-submit-btn');
+      if (!btn) return;
+      if (/^[0-9]{12}$/.test(utr)) {
+        btn.textContent = 'Submit UTR';
+        btn.className = 'col-span-8 h-11 rounded-xl bg-gradient-to-r from-[#16a34a] to-[#15803d] text-white font-extrabold text-xs tracking-wide shadow-lg transition';
+      } else {
+        btn.textContent = 'Submit (UTR not entered)';
+        btn.className = 'col-span-8 h-11 rounded-xl bg-zinc-700 text-zinc-300 font-extrabold text-xs tracking-wide transition';
+      }
+    }
+
+    window.handleGwUtrInput = (inp) => {
+      const cleaned = inp.value.replace(/[^0-9]/g, '').slice(0, 12);
+      if (inp.value !== cleaned) inp.value = cleaned;
+      updateGwSubmitButtonState();
+    };
+
+    window.pasteGwUtrFromClipboard = async () => {
+      try {
+        const txt = await navigator.clipboard.readText();
+        const digits = String(txt || '').replace(/[^0-9]/g, '').slice(0, 12);
+        const inp = document.getElementById('gw-utr-input');
+        if (inp) {
+          inp.value = digits;
+          updateGwSubmitButtonState();
+        }
+      } catch {
+        alert('Please type or paste your 12-digit UTR number');
+      }
+    };
+
+    window.cancelGatewayPayment = () => {
+      showGwLoading();
+      setTimeout(() => {
+        window.location.href = 'deposit.html';
+      }, 250);
+    };
+
+    window.submitGatewayUtr = () => {
+      const inp = document.getElementById('gw-utr-input');
+      const utr = (inp?.value || '').replace(/[^0-9]/g, '');
+      if (inp) inp.value = utr;
+
+      if (!/^[0-9]{12}$/.test(utr)) {
+        alert('Please enter exact 12-digit UTR number');
+        return;
+      }
+
+      showGwLoading(350);
+      let user = null;
+      try {
+        user = JSON.parse(localStorage.getItem('aviator_current_user') || 'null');
+      } catch {
+        user = null;
+      }
+
+      const txn = {
+        id: 'DEP' + Date.now(),
+        mobile: user ? user.mobile : '0000000000',
+        name: user ? user.name : 'Member',
+        type: 'deposit',
+        method: gwMethod,
+        channel: gwChannel,
+        amount: gwAmount,
+        reference: utr,
+        status: 'Pending',
+        timestamp: Date.now()
+      };
+
+      if (typeof isFirebaseConnected !== 'undefined' && isFirebaseConnected && db) {
+        db.ref('aviator_txns/' + txn.id).set(txn);
+      } else {
+        const list = JSON.parse(localStorage.getItem('aviator_txns') || '[]');
+        list.unshift(txn);
+        localStorage.setItem('aviator_txns', JSON.stringify(list));
+      }
+
+      clearInterval(gwTimer);
+      setTimeout(() => {
+        document.getElementById('gw-pending-modal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }, 320);
+    };
+
+    initGatewayView();
+    lucide.createIcons();
+  </script>
+  <a
+    id="apex-floating-support"
+    href="https://t.me/InvestProSupport_Bot"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Support"
+    title="Support"
+    class="apex-edge-support rest-out"
+  >
+    <i data-lucide="message-circle-question" class="w-5 h-5 shrink-0"></i>
+    <span class="text-[11px] font-black tracking-wide uppercase">Support</span>
+  </a>
+  <script>
+    (function setupEdgeSupportMotion() {
+      const btn = document.getElementById('apex-floating-support');
+      if (!btn) return;
+      let stopTimer = null;
+
+      function syncSupportVisibilityForGameScreen() {
+        const gameShell = document.getElementById('main-game-shell');
+        const isGameVisible = !!(gameShell && !gameShell.classList.contains('hidden'));
+        btn.style.display = isGameVisible ? 'none' : 'inline-flex';
+      }
+
+      function onScreenMove() {
+        syncSupportVisibilityForGameScreen();
+        if (btn.style.display === 'none') return;
+        btn.classList.remove('rest-out');
+        btn.classList.add('moving-in');
+        clearTimeout(stopTimer);
+        stopTimer = setTimeout(() => {
+          btn.classList.remove('moving-in');
+          btn.classList.add('rest-out');
+        }, 420);
+      }
+
+      ['scroll', 'touchmove', 'wheel', 'click'].forEach(evt => {
+        window.addEventListener(evt, onScreenMove, { passive: true });
+      });
+
+      const obs = new MutationObserver(syncSupportVisibilityForGameScreen);
+      const gameShell = document.getElementById('main-game-shell');
+      if (gameShell) {
+        obs.observe(gameShell, { attributes: true, attributeFilter: ['class'] });
+      }
+      syncSupportVisibilityForGameScreen();
+    })();
+  </script>
+
+  <script>
+    (function initStyledApexAlerts() {
+      let pendingCallback = null;
+
+      function inferAlertTone(msg) {
+        const s = String(msg || '').toLowerCase();
+        if (s.includes('invalid') || s.includes('incorrect') || s.includes('insufficient') || s.includes('cannot') || s.includes('expired') || s.includes('blocked') || s.includes('error') || s.includes('fail') || s.includes('not found')) {
+          return { tone: 'error', title: 'Alert', symbol: '!' };
+        }
+        if (s.includes('please enter') || s.includes('must be') || s.includes('select') || s.includes('add your') || s.includes('need to bet')) {
+          return { tone: 'warn', title: 'Attention', symbol: '!' };
+        }
+        return { tone: 'info', title: 'Apex Aviator Club', symbol: '✓' };
+      }
+
+      window.apexShowAlert = function(message, onClose) {
+        const backdrop = document.getElementById('apex-styled-alert-modal');
+        const msgEl = document.getElementById('apex-alert-msg');
+        const titleEl = document.getElementById('apex-alert-title');
+        const badgeEl = document.getElementById('apex-alert-badge');
+        pendingCallback = typeof onClose === 'function' ? onClose : null;
+
+        if (!backdrop || !msgEl) {
+          return;
+        }
+        const info = inferAlertTone(message);
+        msgEl.textContent = String(message || '');
+        if (titleEl) titleEl.textContent = info.title;
+        if (badgeEl) {
+          badgeEl.className = 'apex-alert-icon-badge ' + info.tone;
+          badgeEl.textContent = info.symbol;
+        }
+        backdrop.classList.add('open');
+      };
+
+      window.closeApexStyledAlert = function() {
+        const backdrop = document.getElementById('apex-styled-alert-modal');
+        if (backdrop) backdrop.classList.remove('open');
+        const cb = pendingCallback;
+        pendingCallback = null;
+        if (cb) cb();
+      };
+
+      window.alert = function(msg) {
+        window.apexShowAlert(msg);
+      };
+    })();
+  </script>
+
+</body>
+</html>
