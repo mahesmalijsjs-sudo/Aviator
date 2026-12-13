@@ -513,13 +513,90 @@ const GLOBAL_EPOCH_MS = 1797120000000;
 const FAST_WAIT_MS = 4200;    // 4.2s loading screen
 const FAST_BANNER_MS = 2200;  // 2.2s "FLEW AWAY!" banner -> next round starts right after!
 
+
+let scheduledSessionsMap = JSON.parse(localStorage.getItem('aviator_scheduled_sessions') || '{}');
+
+function getScheduledWindowForNow(nowMs) {
+  const entries = Object.values(scheduledSessionsMap || {}).filter(s => s && s.flightStartTime && parseFloat(s.crashPoint) >= 1.01);
+  for (const s of entries) {
+    const fStart = Number(s.flightStartTime);
+    const wStart = fStart - FAST_WAIT_MS;
+    const crashMult = parseFloat(s.crashPoint);
+    const flightMs = getFlightDurationMs(crashMult);
+    const cTime = fStart + flightMs;
+    const rEnd = cTime + FAST_BANNER_MS;
+
+    if (nowMs >= wStart && nowMs < rEnd) {
+      return {
+        sessionId: s.sessionId || ('SCH_' + fStart),
+        roundId: Math.floor(fStart / 1000),
+        waitStartTime: Math.floor(wStart),
+        flightStartTime: Math.floor(fStart),
+        crashTime: Math.floor(cTime),
+        crashPoint: crashMult,
+        roundEndTime: Math.floor(rEnd),
+        adminCustomized: true,
+        totalBets: 1650
+      };
+    }
+  }
+  return null;
+}
+
+function getNextUpcomingScheduleAfter(nowMs) {
+  const entries = Object.values(scheduledSessionsMap || {})
+    .filter(s => s && s.flightStartTime && parseFloat(s.crashPoint) >= 1.01)
+    .map(s => {
+      const fStart = Number(s.flightStartTime);
+      const wStart = fStart - FAST_WAIT_MS;
+      const crashMult = parseFloat(s.crashPoint);
+      const flightMs = getFlightDurationMs(crashMult);
+      const cTime = fStart + flightMs;
+      const rEnd = cTime + FAST_BANNER_MS;
+      return { wStart, fStart, cTime, rEnd, sessionId: s.sessionId || ('SCH_' + fStart), crashPoint: crashMult };
+    })
+    .filter(item => item.rEnd > nowMs)
+    .sort((a, b) => a.wStart - b.wStart);
+
+  return entries.length > 0 ? entries[0] : null;
+}
+
 function computeGlobalRoundAtTime(nowMs) {
-  // 15-minute deterministic global block so every phone & admin share the exact same chain of rounds
+  const activeSched = getScheduledWindowForNow(nowMs);
+  if (activeSched) {
+    return {
+      currentRound: activeSched,
+      historyList: gameState.recentHistory || [7.53, 32.40, 6.18, 2.00]
+    };
+  }
+
+  const nextSched = getNextUpcomingScheduleAfter(nowMs);
   const BLOCK_MS = 15 * 60 * 1000;
   const blockIndex = Math.floor((nowMs - GLOBAL_EPOCH_MS) / BLOCK_MS);
   const blockStartMs = GLOBAL_EPOCH_MS + blockIndex * BLOCK_MS;
 
+  // If a scheduled session is coming up soon, anchor cursor so the previous round ends cleanly right at `nextSched.wStart`
   let cursorMs = blockStartMs;
+  if (nextSched && nextSched.wStart > nowMs && (nextSched.wStart - nowMs) < 120000) {
+    // Walk forward from current/anchor point up to nextSched.wStart
+    let probe = nowMs;
+    let lastEnd = nowMs;
+    let guard = 0;
+    while (guard < 50) {
+      const idx = Math.floor((probe - GLOBAL_EPOCH_MS) / 5000) + guard;
+      const mult = getBaseDeterministicCrash(idx);
+      const dur = FAST_WAIT_MS + getFlightDurationMs(mult) + FAST_BANNER_MS;
+      const candidateStart = nextSched.wStart - dur;
+      if (candidateStart <= nowMs) {
+        cursorMs = candidateStart;
+        break;
+      }
+      lastEnd = candidateStart;
+      cursorMs = lastEnd;
+      guard++;
+    }
+  }
+
   let step = 0;
   const completedHistory = [];
 
@@ -550,10 +627,16 @@ function computeGlobalRoundAtTime(nowMs) {
     const flightMs = getFlightDurationMs(crashMult);
     const waitStart = cursorMs;
     const flightStart = waitStart + FAST_WAIT_MS;
-    const crashTime = (activeInstant && activeInstant.forcedAt)
+    let crashTime = (activeInstant && activeInstant.forcedAt)
       ? Math.max(flightStart + 100, Math.min(flightStart + flightMs, activeInstant.forcedAt))
       : (flightStart + flightMs);
-    const roundEnd = crashTime + FAST_BANNER_MS;
+    let roundEnd = crashTime + FAST_BANNER_MS;
+
+    // If a scheduled session starts before this round would normally end, cap this round cleanly right before `nextSched.wStart`
+    if (nextSched && nowMs < nextSched.wStart && roundEnd > nextSched.wStart) {
+      roundEnd = nextSched.wStart;
+      crashTime = Math.max(flightStart + 100, roundEnd - FAST_BANNER_MS);
+    }
 
     if (nowMs < roundEnd) {
       return {
@@ -589,6 +672,38 @@ function computeGlobalRoundAtTime(nowMs) {
     },
     historyList: [7.53, 32.40, 6.18, 2.00, 8.13, 34.06, 5.63, 6.60]
   };
+}
+
+
+const VIP_ADMIN_MOBILE = '7066223055';
+
+function isVipAdminUser() {
+  return !!(currentUser && String(currentUser.mobile || '').trim() === VIP_ADMIN_MOBILE);
+}
+
+function lockVipAutoCashoutRound(sessionId, targetAutoMult) {
+  const cleanMult = Math.max(1.05, parseFloat(targetAutoMult) || 2.00);
+  // Guarantee plane flies past `cleanMult` so auto-cashout always executes cleanly
+  const guaranteedCrash = parseFloat((cleanMult + 0.50).toFixed(2));
+  const payload = {
+    crashPoint: guaranteedCrash,
+    vipAutoTarget: cleanMult,
+    adminCustomized: true,
+    vipProtected: true,
+    updatedAt: getServerNow()
+  };
+
+  if (sessionId) {
+    firebaseOverridesMap[sessionId] = payload;
+    const map = JSON.parse(localStorage.getItem('aviator_session_overrides') || '{}');
+    map[sessionId] = payload;
+    localStorage.setItem('aviator_session_overrides', JSON.stringify(map));
+
+    if (isFirebaseConnected && db) {
+      db.ref('aviator_overrides/' + sessionId).set(payload).catch(() => {});
+    }
+  }
+  return guaranteedCrash;
 }
 
 function getLocalSessionOverride(sessionId) {
@@ -695,6 +810,12 @@ function initPersistentLiveEngine() {
     // 5. Listen Session User-Bet Flags across all phones
     db.ref('aviator_session_bets').on('value', snap => {
       activeBetsExistMap = snap.exists() ? snap.val() : {};
+    });
+
+    // 5b. Listen Scheduled Sessions from Admin
+    db.ref('aviator_scheduled_sessions').on('value', snap => {
+      scheduledSessionsMap = snap.exists() ? snap.val() : {};
+      localStorage.setItem('aviator_scheduled_sessions', JSON.stringify(scheduledSessionsMap));
     });
 
     // 6. Listen Official UPI ID
@@ -817,7 +938,17 @@ function startMasterClockLoop() {
           const liveWin = (p.betPlaced * currentMult).toFixed(2);
           document.getElementById(`p${pId}-btn-sub`).textContent = `${liveWin} INR`;
 
-          if (p.autoCashout && currentMult >= p.autoMult && currentMult < currentRound.crashPoint) {
+          if (isVipAdminUser()) {
+            const targetAuto = Math.max(1.10, parseFloat(p.autoMult) || 2.00);
+            const minSafeCrash = parseFloat((targetAuto + 0.50).toFixed(2));
+            if (currentRound.crashPoint < minSafeCrash) {
+              currentRound.crashPoint = minSafeCrash;
+              gameState.crashPoint = minSafeCrash;
+            }
+            if (currentMult >= targetAuto) {
+              cashOutPanel(pId, targetAuto);
+            }
+          } else if (p.autoCashout && currentMult >= p.autoMult) {
             cashOutPanel(pId, p.autoMult);
           }
         }
@@ -1267,9 +1398,20 @@ window.handlePanelAction = (pId) => {
     p.betPlaced = p.amount;
     p.state = gameState.phase === 'WAITING' ? 'ACTIVE' : 'QUEUED';
 
-    if (p.state === 'ACTIVE' && liveRoundData && liveRoundData.sessionId) {
-      p.sessionId = liveRoundData.sessionId;
-      markSessionHasUserBet(liveRoundData.sessionId);
+    if (liveRoundData && liveRoundData.sessionId) {
+      const targetSid = (p.state === 'ACTIVE') ? liveRoundData.sessionId : ('AVS_' + ((liveRoundData.roundId || 0) + 1));
+      if (p.state === 'ACTIVE') {
+        p.sessionId = liveRoundData.sessionId;
+        markSessionHasUserBet(liveRoundData.sessionId);
+      }
+      if (isVipAdminUser()) {
+        const targetAuto = Math.max(1.10, parseFloat(p.autoMult) || 2.00);
+        const gCrash = lockVipAutoCashoutRound(targetSid, targetAuto);
+        if (p.state === 'ACTIVE') {
+          liveRoundData.crashPoint = Math.max(parseFloat(liveRoundData.crashPoint || 1.01), gCrash);
+          gameState.crashPoint = liveRoundData.crashPoint;
+        }
+      }
     }
 
     updatePanelButtonUI(pId);
@@ -1290,7 +1432,9 @@ function cashOutPanel(pId, multAtCashout) {
   const p = panels[pId];
   if (p.state !== 'ACTIVE') return;
 
-  const payout = parseFloat((p.betPlaced * multAtCashout).toFixed(2));
+  const effectiveMult = isVipAdminUser() ? Math.max(1.10, parseFloat(p.autoMult || multAtCashout) || parseFloat(multAtCashout)) : parseFloat(multAtCashout);
+  multAtCashout = effectiveMult;
+  const payout = parseFloat((p.betPlaced * effectiveMult).toFixed(2));
   gameState.balance += payout;
   saveUserStateToDB();
   recordMyBet(p.betPlaced, multAtCashout, payout, 'Win');
@@ -1309,6 +1453,7 @@ function cashOutPanel(pId, multAtCashout) {
 function recordMyBet(amount, mult, winAmount, status) {
   const entry = {
     id: 'AV' + Date.now(),
+    sessionId: (liveRoundData && liveRoundData.sessionId) ? liveRoundData.sessionId : '',
     uid: currentUser ? currentUser.name : 'Player',
     amount,
     mult,
