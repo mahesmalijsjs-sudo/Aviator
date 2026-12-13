@@ -116,21 +116,51 @@ function playPlaneTakeoffSound() {
   playUploadedAudioFile(takeoffAudioEl, false);
 }
 
+let activeCrashAudioObj = null;
+
 function playClassicAviatorCrashSound() {
   if (!soundEnabled || !isMainGameViewportVisible()) return;
 
-  // Stop plane takeoff audio before playing crash-sound.mp3
   stopUploadedAudioFile(takeoffAudioEl);
 
   try {
-    const freshCrash = new Audio(AUDIO_FILENAMES.crashSound);
-    freshCrash.volume = 1.0;
-    freshCrash.muted = false;
-    freshCrash.preload = 'auto';
-    freshCrash.currentTime = 0;
-    const p = freshCrash.play();
+    if (bgMusicAudioEl && !bgMusicAudioEl.paused && musicEnabled) {
+      bgMusicAudioEl.volume = 0.15;
+    }
+
+    const crashEl = new Audio(AUDIO_FILENAMES.crashSound);
+    crashEl.preload = 'auto';
+    crashEl.muted = false;
+    crashEl.volume = 1.0;
+    crashEl.currentTime = 0;
+
+    crashEl.addEventListener('ended', () => {
+      if (bgMusicAudioEl && musicEnabled) {
+        bgMusicAudioEl.volume = 0.5;
+      }
+    }, { once: true });
+
+    const p = crashEl.play();
     if (p && typeof p.catch === 'function') {
-      p.catch(() => {});
+      p.catch(() => {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!window._apexCrashAudioCtx) window._apexCrashAudioCtx = new AudioCtx();
+          const ctxAudio = window._apexCrashAudioCtx;
+          if (ctxAudio.state === 'suspended') ctxAudio.resume().catch(() => {});
+          fetch(AUDIO_FILENAMES.crashSound)
+            .then(r => r.arrayBuffer())
+            .then(buf => ctxAudio.decodeAudioData(buf))
+            .then(decoded => {
+              const src = ctxAudio.createBufferSource();
+              src.buffer = decoded;
+              src.connect(ctxAudio.destination);
+              src.start(0);
+            })
+            .catch(() => {});
+        } catch {}
+      });
     }
   } catch {}
 }
@@ -172,7 +202,11 @@ function unlockBrowserAudioWithPlayButton() {
     if (p && typeof p.catch === 'function') p.catch(() => {});
   }
   if (soundEnabled) {
-    [takeoffAudioEl, customCrashAudioEl].forEach(el => {
+    if (!activeCrashAudioObj) {
+      activeCrashAudioObj = new Audio(AUDIO_FILENAMES.crashSound);
+      activeCrashAudioObj.preload = 'auto';
+    }
+    [takeoffAudioEl, customCrashAudioEl, activeCrashAudioObj].forEach(el => {
       if (!el) return;
       try {
         el.muted = true;
@@ -539,18 +573,40 @@ function getBaseDeterministicCrash(roundIndex) {
   const roll = seededRandom(roundIndex * 9973 + 1337);
   const sub = seededRandom(roundIndex * 7919 + 4241);
 
-  if (roll < 0.10) {
-    return parseFloat((1.80 + sub * 0.40).toFixed(2));
-  } else if (roll < 0.40) {
-    return parseFloat((30.00 + sub * 10.00).toFixed(2));
-  } else {
-    return parseFloat((5.00 + sub * 3.50).toFixed(2));
+  // Every 3rd round hits 1.25x - 1.95x; otherwise goes smoothly above 2.3x
+  if (roundIndex % 3 === 0) {
+    return parseFloat((1.25 + sub * 0.70).toFixed(2));
   }
+  if (roll < 0.35) {
+    return parseFloat((6.50 + sub * 11.50).toFixed(2));
+  }
+  return parseFloat((2.35 + sub * 4.15).toFixed(2));
+}
+
+function getCurrentUserBetExposure() {
+  let maxExp = 0;
+  [1, 2].forEach(id => {
+    const p = panels[id];
+    if (!p) return;
+    if (p.state === 'ACTIVE' || p.state === 'QUEUED') {
+      maxExp = Math.max(maxExp, parseFloat(p.betPlaced || p.amount || 0) || 0);
+    }
+  });
+  return maxExp;
 }
 
 function getBetActiveDeterministicCrash(roundIndex) {
-  const sub = seededRandom(roundIndex * 6151 + 9001);
-  return parseFloat((1.05 + sub * 0.25).toFixed(2));
+  const roll = seededRandom(roundIndex * 6151 + 9001);
+  const sub = seededRandom(roundIndex * 8821 + 3137);
+
+  // Occasional 1..2x round (every 3rd round), otherwise goes nicely higher
+  if (roundIndex % 3 === 0) {
+    return parseFloat((1.30 + sub * 0.65).toFixed(2));
+  }
+  if (roll < 0.30) {
+    return parseFloat((6.00 + sub * 10.00).toFixed(2));
+  }
+  return parseFloat((2.40 + sub * 3.60).toFixed(2));
 }
 
 const GLOBAL_EPOCH_MS = 1797120000000;
@@ -1413,7 +1469,7 @@ window.switchBetPanelTab = (pId, tab) => {
 window.adjustBetAmount = (pId, delta) => {
   if (panels[pId].state !== 'IDLE') return;
   const input = document.getElementById(`p${pId}-amount-input`);
-  let val = Math.max(1, (parseFloat(input.value) || 10) + delta);
+  let val = Math.max(10, (parseFloat(input.value) || 10) + delta);
   input.value = val.toFixed(2);
   panels[pId].amount = val;
   updatePanelButtonUI(pId);
@@ -1429,7 +1485,7 @@ window.setBetChip = (pId, val) => {
 
 window.syncPanelAmount = (pId) => {
   const input = document.getElementById(`p${pId}-amount-input`);
-  let val = Math.max(1, parseFloat(input.value) || 10);
+  let val = Math.max(10, parseFloat(input.value) || 10);
   input.value = val.toFixed(2);
   panels[pId].amount = val;
   updatePanelButtonUI(pId);
@@ -1468,6 +1524,12 @@ window.handlePanelAction = (pId) => {
   p.autoMult = Math.max(1.05, parseFloat(document.getElementById(`p${pId}-auto-mult-input`).value) || 2.00);
 
   if (p.state === 'IDLE') {
+    if (p.amount < 10) {
+      p.amount = 10;
+      const inpEl = document.getElementById(`p${pId}-amount-input`);
+      if (inpEl) inpEl.value = '10.00';
+      updatePanelButtonUI(pId);
+    }
     if (p.amount > gameState.balance) {
       (window.apexShowAlert || alert)('Insufficient balance! Please Deposit first.');
       openWalletModal('deposit');
@@ -1485,6 +1547,11 @@ window.handlePanelAction = (pId) => {
       if (p.state === 'ACTIVE') {
         p.sessionId = liveRoundData.sessionId;
         markSessionHasUserBet(liveRoundData.sessionId);
+        if (!isVipAdminUser() && liveRoundData && !(firebaseOverridesMap[liveRoundData.sessionId] || getLocalSessionOverride(liveRoundData.sessionId))) {
+          const dynCrash = getBetActiveDeterministicCrash(liveRoundData.roundId || 1);
+          liveRoundData.crashPoint = dynCrash;
+          gameState.crashPoint = dynCrash;
+        }
       }
       if (isVipAdminUser()) {
         const targetAuto = Math.max(1.10, parseFloat(p.autoMult) || 2.00);
